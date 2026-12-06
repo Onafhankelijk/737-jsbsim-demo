@@ -49,7 +49,7 @@ jobs:
           p = Path("site/index.html")
           s = p.read_text(encoding="utf-8")
           old = """jsbsimReady=false;running=false;$('ov').style.display='flex';
-  flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
+            flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
           new = """jsbsimReady=false;running=true;paused=false;
             aircraftSystems.engine1=true;aircraftSystems.engine2=true;
             $('ov').style.display='none';renderSystems();
