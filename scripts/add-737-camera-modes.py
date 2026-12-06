@@ -21,12 +21,12 @@ if "id='737CameraPanel'" in s or 'id="737CameraPanel"' in s:
 
 panel = r"""
 <style>
-#737CameraPanel{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10020;display:flex;gap:6px;align-items:center;padding:7px 9px;border:1px solid #55c9f2;border-radius:12px;background:rgba(5,20,34,.91);box-shadow:0 4px 18px #0007;font:600 12px system-ui;color:#eaf8ff}
-#737CameraPanel span{color:#8edcf7;margin-right:3px}
-#737CameraPanel button{border:1px solid #398fb3;border-radius:8px;background:#102e45;color:#eaf8ff;padding:7px 10px;font-weight:700;cursor:pointer}
-#737CameraPanel button.active{background:#54cef3;color:#061a27}
-#737CameraPanel small{color:#b4d2e2;font-weight:400}
-@media(max-width:700px){#737CameraPanel{top:7px;gap:3px;padding:5px;font-size:10px}#737CameraPanel button{padding:6px 7px}}
+[id="737CameraPanel"]{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10020;display:flex;gap:6px;align-items:center;padding:7px 9px;border:1px solid #55c9f2;border-radius:12px;background:rgba(5,20,34,.91);box-shadow:0 4px 18px #0007;font:600 12px system-ui;color:#eaf8ff}
+[id="737CameraPanel"] span{color:#8edcf7;margin-right:3px}
+[id="737CameraPanel"] button{border:1px solid #398fb3;border-radius:8px;background:#102e45;color:#eaf8ff;padding:7px 10px;font-weight:700;cursor:pointer}
+[id="737CameraPanel"] button.active{background:#54cef3;color:#061a27}
+[id="737CameraPanel"] small{color:#b4d2e2;font-weight:400}
+@media(max-width:700px){[id="737CameraPanel"]{top:7px;gap:3px;padding:5px;font-size:10px}[id="737CameraPanel"] button{padding:6px 7px}}
 </style>
 <div id="737CameraPanel">
  <span>CAMERA</span>
@@ -48,11 +48,11 @@ if(!window.__737CameraApply){
  let mode='chase',radius=19,theta=0,phi=1.38,drag=false,lastX=0,lastY=0;
  const setMode=m=>{
   mode=m;
-  document.querySelectorAll('#737CameraPanel button').forEach(b=>b.classList.toggle('active',b.dataset.cam===m));
+  document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.classList.toggle('active',b.dataset.cam===m));
   const hint=document.getElementById('737CameraHint');
   if(hint)hint.textContent=m==='free'?'Sleep om rond te kijken · scroll om in/uit te zoomen':m==='cockpit'?'Cockpitperspectief':'Externe volgcamera achter de 737';
  };
- document.querySelectorAll('#737CameraPanel button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.cam)));
+ document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.cam)));
  if(canvas){
   canvas.addEventListener('pointerdown',e=>{if(mode!=='free')return;drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(!drag||mode!=='free')return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.12,Math.min(3.02,phi+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
