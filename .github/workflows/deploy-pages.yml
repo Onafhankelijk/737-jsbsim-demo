@@ -1,4 +1,4 @@
-name: Publish Boeing 737 Europa simulator to GitHub Pages - flight fallback
+name: Publish Boeing 737 Europa simulator to GitHub Pages
 
 on:
   push:
@@ -40,22 +40,19 @@ jobs:
           test -f site/jsbsim-browser-loader.mjs
           test -f site/jsbsim/wasm/jsbsim_wasm.wasm
 
-      - name: Keep flight running if JSBSim initialization fails
+      - name: Default to easy flight controls
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("site/index.html")
           s = p.read_text(encoding="utf-8")
-          old = """jsbsimReady=false;running=false;$('ov').style.display='flex';
-            flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
-          new = """jsbsimReady=false;running=true;paused=false;$('ov').style.display='none';setMenuBackdrop(false);
-            flash('JSBSim kon niet starten; tijdelijke vluchtmodus actief. Fout: '+(err&&err.message?err.message:String(err)));"""
+          old = "let throttleMode='easy';try{throttleMode=localStorage.getItem('737ThrottleMode')==='realistic'?'realistic':'easy'}catch(e){}"
+          new = "let throttleMode='easy';try{localStorage.setItem('737ThrottleMode','easy')}catch(e){}"
           if old not in s:
-              raise SystemExit("Expected JSBSim error handler not found; refusing to publish an unpatched build.")
-          p.write_text(s.replace(old, new, 1), encoding="utf-8")
-          check = p.read_text(encoding="utf-8")
-          assert "tijdelijke vluchtmodus actief" in check
-          assert "JSBSim laden mislukt:" not in check
+              raise SystemExit("Throttle-mode initialization not found; refusing to publish an unverified patch.")
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding="utf-8")
+          assert new in p.read_text(encoding="utf-8")
           PY
 
       - name: Upload Pages artifact
