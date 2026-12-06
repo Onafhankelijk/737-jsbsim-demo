@@ -1,11 +1,10 @@
-name: Publish JSBSim demo to GitHub Pages
+name: Publish Boeing 737 Europa simulator to GitHub Pages
 
 on:
   push:
     paths:
-      - "playable-jsbsim-737.zip"
+      - "737-europa-startknop-fix.zip"
       - ".github/workflows/deploy-pages.yml"
-      - "europe-test/**"
   workflow_dispatch:
 
 permissions:
@@ -32,14 +31,14 @@ jobs:
         with:
           enablement: true
 
-      - name: Extract playable demo
+      - name: Extract uploaded Europa simulator
         run: |
           mkdir -p site
-          unzip -q playable-jsbsim-737.zip -d site
-          test -f site/playable.html
-          mkdir -p site/europe-test
-          cp -R europe-test/. site/europe-test/
-          test -f site/europe-test/playable.html
+          unzip -q 737-europa-startknop-fix.zip -d site
+          test -f site/Boeing_737-800_JSBSim_Fase1.html
+          mv site/Boeing_737-800_JSBSim_Fase1.html site/index.html
+          test -f site/jsbsim-browser-loader.mjs
+          test -f site/jsbsim/wasm/jsbsim_wasm.wasm
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
