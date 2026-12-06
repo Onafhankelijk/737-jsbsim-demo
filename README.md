@@ -1,4 +1,4 @@
-# Boeing 737-800 Europa 3D simulator
+# Boeing 737-800 Europa 3D-simulator
 
 ## Start de simulator
 
@@ -6,19 +6,16 @@ Open de simulator via GitHub Pages:
 
 https://onafhankelijk.github.io/737-jsbsim-demo/
 
-Dit is de geïntegreerde Europa 3D-versie uit `737-europa-startknop-fix.zip`. De vliegcode, Boeing/cockpitlaag en JSBSim-koppeling blijven behouden.
+Dit is de geïntegreerde Europa-versie uit `737-europa-startknop-fix.zip`. De bestaande Boeing/cockpitlaag in Three.js, de JSBSim-vluchtfysica en de positie-uitwisseling blijven behouden. **Cesium is vervangen door MapLibre GL JS** als zelfstandige kaartengine.
 
-## 3D-kaart activeren
+## Kaart en 3D-wereld
 
-1. Maak een gratis Cesium ion Community-account aan: https://ion.cesium.com/
-2. Maak in Cesium ion een public access token met toegang tot de benodigde ion-content (inclusief Google Photorealistic 3D Tiles).
-3. Open de simulator, vul je token in bij **EUROPA 3D-WERELD** en klik **ACTIVEER EUROPA 3D**.
-4. De standaardlaag combineert Cesium World Terrain met Cesium OSM Buildings.
-5. Klik **FOTOREALISTISCHE STEDEN AAN** om Google Photorealistic 3D Tiles te proberen in gebieden waar dekking beschikbaar is. Klik daarna **TERUG NAAR TERREIN + OSM** om weer de wereldwijde terreinkaart te zien.
-
-**Gratis gebruik:** Cesium Community is bedoeld voor persoonlijk, niet-commercieel gebruik en heeft quota, waaronder 15 GB streaming per maand en 1.000 Google Photorealistic 3D Tiles root tiles per maand. Google-fotogrammetrie is niet overal beschikbaar; buiten ondersteunde steden kun je terugschakelen naar terrein + OSM-gebouwen. Controleer de actuele voorwaarden en quota op https://cesium.com/platform/cesium-ion/pricing.
-
-Je token wordt alleen in de lokale browseropslag van je browser bewaard. Zet je persoonlijke token niet in GitHub of in broncode.
+- MapLibre GL JS tekent de kaart; er is geen Cesium-account of toegangstoken meer nodig.
+- De standaardstijl is Maptoolkit Street 3D: wereldwijd reliëf/3D-terrein en OpenStreetMap-gebouwen.
+- De simulator ontvangt de geografische positie, hoogte en heading via de bestaande `737-europa-flight` BroadcastChannel.
+- De vliegtuigpositie en het vliegspoor worden op de kaart getoond. Met **VOLG VLIEGTUIG** schakel je het automatisch volgen aan of uit.
+- Maptoolkit Community-tegels vereisen internet en tonen hun eigen verplichte attributie. De communitydienst heeft geen SLA; dit is geschikt voor een experimentele simulator, niet voor kritische navigatie.
+- Dit is geen fotorealistische luchtfotogrammetrie. Gebouwen zijn OSM-gebaseerde 3D-modellen en het terrein is hoogte-/reliëfdata.
 
 ## Besturing
 
@@ -29,9 +26,12 @@ Je token wordt alleen in de lokale browseropslag van je browser bewaard. Zet je 
 - W/S: gas; pijltjestoetsen: besturing
 - G: landingsgestel; F/V: flaps
 
-## Bronbestanden
+## Bronbestanden en publicatie
 
 - `737-europa-startknop-fix.zip`: de volledige simulatorbron.
-- `.github/workflows/deploy-pages.yml`: bouwt de GitHub Pages-site uit de ZIP en voegt de optionele fotorealistische kaartlaag toe.
+- `scripts/replace-cesium-with-maplibre.py`: vervangt tijdens de Pages-build de oude Cesium-wereldlaag door MapLibre.
+- `.github/workflows/deploy-pages.yml`: bouwt en publiceert de simulator naar GitHub Pages.
 
-Let op: dit is een experimentele simulator. Cesium-terreinbotsing is nog niet aangesloten op JSBSim.
+## Bekende beperking
+
+De bestaande documentatie vermeldt dat terreinbotsing met de wereldwijde terreinhoogtedata nog niet op JSBSim is aangesloten. De kaart toont dus terrein, maar voorkomt niet dat het vliegtuig door bergen of de grond vliegt. De simulator blijft experimenteel en is geen echte navigatie- of trainingssoftware.
