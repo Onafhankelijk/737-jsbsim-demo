@@ -72,8 +72,24 @@ jobs:
           PY
 
       - name: Replace Cesium world with MapLibre GL JS
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
         run: |
+          if [ -z "$MAPTILER_KEY" ]; then
+            echo "Missing repository secret MAPTILER_KEY"
+            exit 1
+          fi
           python3 scripts/replace-cesium-with-maplibre.py site/index.html
+          MAPTILER_KEY="$MAPTILER_KEY" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("site/index.html")
+          s = p.read_text(encoding="utf-8")
+          if "__MAPTILER_KEY__" not in s:
+              raise SystemExit("MapTiler key placeholder not found.")
+          s = s.replace("__MAPTILER_KEY__", os.environ["MAPTILER_KEY"])
+          p.write_text(s, encoding="utf-8")
+          PY
           python3 scripts/fix-maplibre-map-loading.py site/index.html
           python3 scripts/make-three-layer-transparent.py site/index.html
           python3 scripts/add-737-camera-modes.py site/index.html
