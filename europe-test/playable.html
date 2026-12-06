@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>737 JSBSim — Europa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111d;color:#eef5ff;font:14px system-ui}#view{position:absolute;inset:0}canvas{display:block}#top{position:absolute;left:18px;top:14px;padding:12px 16px;background:#071321cc;border:1px solid #ffffff24;border-radius:12px;backdrop-filter:blur(8px)}#top b{font-size:17px}#status{color:#8ed7ff;margin-top:3px}#hud{position:absolute;right:18px;top:14px;min-width:170px;padding:12px 16px;background:#071321cc;border:1px solid #ffffff24;border-radius:12px;font-variant-numeric:tabular-nums;line-height:1.8}#help{position:absolute;left:18px;bottom:18px;padding:12px 16px;background:#071321cc;border:1px solid #ffffff24;border-radius:12px;color:#c5d5e8;line-height:1.7}#help strong{color:white}#error{color:#ff9b9b}#landing{color:#8ed7ff;font-weight:700}#landing.warn{color:#ffb36b}#landing.touchdown{color:#8dffbd}#reticle{position:absolute;left:50%;top:50%;width:14px;height:14px;border:1px solid #ffffff66;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js"}}</script></head><body>
+<div id="view"></div><div id="top"><b>Boeing 737-800 · Europa</b><div id="status">JSBSim wordt geladen…</div></div><div id="hud">IAS <span id="ias">—</span> kt<br>Hoogte <span id="alt">—</span> ft<br>Heading <span id="hdg">—</span>°<br>Throttle <span id="thr">55</span>%<br>Contact <span id="wow">—</span><br>Vertical <span id="vs">—</span> ft/s<br>Landing <span id="landing">—</span><br>FDM <span id="hz">120</span> Hz</div><div id="help"><strong>Besturing</strong><br>↑ / ↓ pitch · ← / → roll<br>A / D rudder · W / S throttle<br>F flaps · G gear · B spoilers · P pauze<br>R herladen · muis slepen = camera</div><div id="reticle"></div><div style="position:absolute;right:18px;bottom:18px;padding:7px 10px;background:#071321cc;border:1px solid #ffffff24;border-radius:8px;color:#d9e8f5;font-size:11px">© AWS Terrarium · Esri World Imagery</div>
+<script type="module">
+import * as THREE from "three";
+import {JsbsimRuntime,advanceGameState} from "./threejs-jsbsim-bridge.mjs";
+import {loadJsbsimModel} from "./jsbsim-browser-loader.mjs";
+import {TerrariumTerrainAdapter,TERRAIN_ATTRIBUTION} from "./terrarium-terrain-adapter.mjs";
+import {getFlareGuidance} from "./flare-guidance.mjs";
+import {captureLandingContact} from "./landing-quality.mjs";
+const $=id=>document.getElementById(id),status=$("status");
+let raw,runtime,origin,aircraft,terrainAdapter,lastTerrainUpdate=0,keys={},controls={pitch:0,roll:0,yaw:0,throttle:.55,flaps:0,gearDown:true,spoilers:0},running=false,paused=false,last=0,acc=0,steps=0,camYaw=0,camPitch=.15,drag=null,trimControls={pitch:0,roll:0,yaw:0,throttle:.55};
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9dc);scene.fog=new THREE.Fog(0x87b9dc,2500,12000);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,30000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;$("view").appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x40505b,1.25));const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(800,1500,500);sun.castShadow=false;scene.add(sun);
+// Europe-wide streamed real-world terrain replaces the previous flat placeholder ground and runway. The tile window follows the aircraft.
+function makePlane(){
+ const g=new THREE.Group(),white=new THREE.MeshStandardMaterial({color:0xf0f3f6,metalness:.18,roughness:.48}),navy=new THREE.MeshStandardMaterial({color:0x183e68,metalness:.15,roughness:.42}),blue=new THREE.MeshStandardMaterial({color:0x1767a8,metalness:.15,roughness:.42}),glass=new THREE.MeshStandardMaterial({color:0x163248,metalness:.35,roughness:.2}),rubber=new THREE.MeshStandardMaterial({color:0x171a1d,roughness:.9}),metal=new THREE.MeshStandardMaterial({color:0x697783,metalness:.7,roughness:.35});
+ function add(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=g){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m;}
+ // Fuselage, nose and tail cone; aircraft forward is local -Z.
+ add(new THREE.CylinderGeometry(.88,1.08,27,24),white,0,0,0,Math.PI/2);
+ add(new THREE.ConeGeometry(1.08,5.5,24),white,0,0,-16.2,-Math.PI/2);
+ add(new THREE.ConeGeometry(.88,3.8,20),white,0,0,15.2,Math.PI/2);
+ // Blue lower fuselage stripe.
+ add(new THREE.BoxGeometry(1.82,.12,18),blue,0,-.48,1);
+ // Swept wings.
+ function wing(side,rootX,tipX,rootFront,rootBack,tipFront,tipBack,y,mat){
+  const v=side>0?[rootX,y,rootFront,rootX,y,rootBack,tipX,y,tipBack,rootX,y,rootFront,tipX,y,tipBack,tipX,y,tipFront]:[-rootX,y,rootFront,-tipX,y,tipBack,-rootX,y,rootBack,-rootX,y,rootFront,-tipX,y,tipFront,-tipX,y,tipBack];
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();add(geo,mat,0,0,0,0,0,0,g).material.side=THREE.DoubleSide;
+ }
+ wing(1,1,16,-3.6,5.2,1.1,3.5,-.22,white);wing(-1,1,16,-3.6,5.2,1.1,3.5,-.22,white);
+ // Wing flap surfaces and winglets.
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(5.5,.12,1.1),navy,side*8.6,-.12,3.9);
+  add(new THREE.BoxGeometry(.22,2.1,2.0),white,side*15.8,.78,2.1);
+  // Twin-engine nacelles under each wing.
+  add(new THREE.CylinderGeometry(.82,.92,5.2,24),white,side*6.8,-1.05,1.5,Math.PI/2);
+  add(new THREE.CylinderGeometry(.69,.69,.18,24),metal,side*6.8,-1.05,-1.15,Math.PI/2);
+  add(new THREE.CylinderGeometry(.54,.54,.2,24),glass,side*6.8,-1.05,-1.28,Math.PI/2);
+  add(new THREE.CylinderGeometry(.24,.24,.35,16),metal,side*6.8,-1.05,-1.42,Math.PI/2);
+ }
+ // Tailplane and vertical fin.
+ wing(1,.7,5.5,7.3,10.3,8.2,10.0,1.05,white);wing(-1,.7,5.5,7.3,10.3,8.2,10.0,1.05,white);
+ const fin=new THREE.BufferGeometry();fin.setAttribute("position",new THREE.Float32BufferAttribute([0,.6,10.8,0,1.0,14.7,0,7.8,12.7,0,.6,10.8,0,7.8,12.7,0,2.2,8.8],3));fin.computeVertexNormals();add(fin,blue,0,0,0,0,0,0,g).material.side=THREE.DoubleSide;
+ // Cockpit glazing and passenger windows.
+ for(const side of [-1,1]){
+  for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.07,.22,.46),glass,side*.82,.42,-14.5+i*.48,0,side*.18,0);
+  for(let i=0;i<22;i++)add(new THREE.BoxGeometry(.055,.13,.22),glass,side*.88,.18,-10.5+i*.92,0,side*.12,0);
+ }
+ // Landing gear and wheels are grouped so gear command can hide/show them.
+ const gear=new THREE.Group();g.add(gear);
+ function wheel(x,y,z,r=.48){add(new THREE.CylinderGeometry(r,r,.28,16),rubber,x,y,z,0,0,Math.PI/2,gear);add(new THREE.CylinderGeometry(r*.45,r*.45,.3,12),metal,x,y,z,0,0,Math.PI/2,gear);}
+ for(const side of [-1,1]){add(new THREE.CylinderGeometry(.12,.12,2.0,10),metal,side*3.1,-1.05,5.2,0,0,0,gear);wheel(side*3.1,-2.05,5.2,.52);}
+ add(new THREE.CylinderGeometry(.1,.1,1.5,10),metal,0,-.95,-8.4,0,0,0,gear);wheel(0,-1.75,-8.4,.38);
+ g.userData.gearGroup=gear;return g;
+}
+try{aircraft=makePlane();scene.add(aircraft);}catch(e){status.textContent="3D model error: "+String(e);throw e;}const gameTargets={pos:aircraft.position,vel:new THREE.Vector3(),q:aircraft.quaternion};
+function resetFlight(){
+ const initialConditions={"ic/lat-geod-deg":52.3086,"ic/long-gc-deg":4.7639,"ic/terrain-elevation-ft":0,"ic/h-sl-ft":8000,"ic/vc-kts":250,"ic/psi-true-deg":90,"ic/gamma-deg":0,"ic/theta-deg":0};
+ runtime.reset(initialConditions,raw=>{raw.setPropertyValue("propulsion/set-running",-1);raw.setPropertyValue("gear/gear-cmd-norm",1);raw.setPropertyValue("fcs/flap-cmd-norm",.25);raw.setPropertyValue("fcs/throttle-cmd-norm[0]",.72);raw.setPropertyValue("fcs/throttle-cmd-norm[1]",.72);raw.setPropertyValue("simulation/do_simple_trim",1);for(let i=0;i<600;i++)raw.run();});
+ trimControls={pitch:raw.getPropertyValue("fcs/elevator-cmd-norm"),roll:raw.getPropertyValue("fcs/aileron-cmd-norm"),yaw:raw.getPropertyValue("fcs/rudder-cmd-norm"),throttle:raw.getPropertyValue("fcs/throttle-cmd-norm[0]")};
+ controls={...controls,...trimControls,flaps:.25,gearDown:true,spoilers:0};origin={latitudeDeg:raw.getPropertyValue("position/lat-geod-deg"),longitudeDeg:raw.getPropertyValue("position/long-gc-deg"),altitudeFt:raw.getPropertyValue("position/h-sl-ft")};
+ for(const k of Object.keys(keys))delete keys[k];paused=false;last=0;acc=0;steps=0;runtime.applyControls(controls);running=true;status.textContent="Model geladen · vlucht actief";
+}
+function setControl(code,down){if(code==="ArrowUp")controls.pitch=trimControls.pitch-(down?.35:0);if(code==="ArrowDown")controls.pitch=trimControls.pitch+(down?.35:0);if(code==="ArrowLeft")controls.roll=trimControls.roll-(down?.5:0);if(code==="ArrowRight")controls.roll=trimControls.roll+(down?.5:0);if(code==="KeyA")controls.yaw=trimControls.yaw+(down?.3:0);if(code==="KeyD")controls.yaw=trimControls.yaw-(down?.3:0);if(down&&code==="KeyG")controls.gearDown=!controls.gearDown;if(down&&code==="KeyF")controls.flaps=controls.flaps===0?.35:0;if(down&&code==="KeyB")controls.spoilers=controls.spoilers===0?.5:0}
+addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(!keys[e.code])setControl(e.code,true);keys[e.code]=true;if(e.code==="KeyW")controls.throttle=Math.min(1,controls.throttle+.04);if(e.code==="KeyS"&&!["ArrowDown"].includes(e.code))controls.throttle=Math.max(0,controls.throttle-.04);if(e.code==="KeyP"){paused=!paused;status.textContent=paused?"Gepauzeerd · P om verder te gaan":"Model geladen · vlucht actief"}if(e.code==="KeyR"){e.preventDefault();resetFlight()}});
+addEventListener("keyup",e=>{keys[e.code]=false;setControl(e.code,false)});
+renderer.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;camYaw-=(e.clientX-drag.x)*.004;camPitch=Math.max(-.1,Math.min(.8,camPitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}});
+renderer.domElement.addEventListener("pointerup",()=>drag=null);
+async function init(){
+ const loaded=await loadJsbsimModel({baseUrl:location.href,dt:1/120,initialConditions:{"ic/lat-geod-deg":52.3086,"ic/long-gc-deg":4.7639,"ic/terrain-elevation-ft":0,"ic/h-sl-ft":8000,"ic/vc-kts":250,"ic/psi-true-deg":90,"ic/gamma-deg":0,"ic/theta-deg":0},onProgress:text=>status.textContent=text});
+ raw=loaded.raw;const set=(p,v)=>raw.setPropertyValue(p,v);
+ set("propulsion/set-running",-1);set("gear/gear-cmd-norm",1);set("fcs/flap-cmd-norm",.25);set("fcs/throttle-cmd-norm[0]",.72);set("fcs/throttle-cmd-norm[1]",.72);set("simulation/do_simple_trim",1);for(let i=0;i<600;i++)raw.run();status.textContent="Vlucht trim klaar · besturing starten…";
+ trimControls={pitch:raw.getPropertyValue("fcs/elevator-cmd-norm"),roll:raw.getPropertyValue("fcs/aileron-cmd-norm"),yaw:raw.getPropertyValue("fcs/rudder-cmd-norm"),throttle:raw.getPropertyValue("fcs/throttle-cmd-norm[0]")};
+ controls={...controls,...trimControls,flaps:.25,gearDown:true};
+ origin={latitudeDeg:raw.getPropertyValue("position/lat-geod-deg"),longitudeDeg:raw.getPropertyValue("position/long-gc-deg"),altitudeFt:raw.getPropertyValue("position/h-sl-ft"),altitudeM:raw.getPropertyValue("position/h-sl-ft")*0.3048};
+ terrainAdapter=new TerrariumTerrainAdapter({THREE,scene,origin,zoom:12,radius:1,imagery:true});
+ status.textContent="Europese satellietbeelden en terreinhoogtes laden…";
+ await terrainAdapter.update(origin.latitudeDeg,origin.longitudeDeg);
+ const firstGround=terrainAdapter.getElevation(origin.latitudeDeg,origin.longitudeDeg);
+ if(firstGround!==null)raw.setPropertyValue("position/terrain-elevation-asl-ft",firstGround/0.3048);
+ runtime=new JsbsimRuntime(raw);runtime.applyControls(controls);running=true;status.textContent="JSBSim actief · echte terreinkaart geladen";
+}
+function loop(ts){requestAnimationFrame(loop);if(!running)return;const delta=Math.min(.1,(ts-last)/1000||0);last=ts;
+ if(running){acc+=delta;let n=0;while(acc>=1/120&&n<8){
+  if(terrainAdapter){const lat=raw.getPropertyValue("position/lat-geod-deg"),lon=raw.getPropertyValue("position/long-gc-deg");const groundM=terrainAdapter.getElevation(lat,lon);if(groundM!==null)raw.setPropertyValue("position/terrain-elevation-asl-ft",groundM/0.3048);}
+  runtime.advance(1/120,controls);acc-=1/120;n++;steps++}
+ const {state:s}=advanceGameState(runtime,0,controls,gameTargets,origin,{y:0});
+ if(terrainAdapter&&ts-lastTerrainUpdate>1000){lastTerrainUpdate=ts;terrainAdapter.update(raw.getPropertyValue("position/lat-geod-deg"),raw.getPropertyValue("position/long-gc-deg")).catch(e=>{status.textContent="Terreintegeling: "+e.message;});}aircraft.userData.gearGroup.visible=raw.getPropertyValue("gear/gear-pos-norm")>.5;window.__flightDebug={pitch:s.attitude.pitchRad,pitchRate:raw.getPropertyValue("velocities/q-rad_sec"),roll:s.attitude.rollRad,rollRate:raw.getPropertyValue("velocities/p-rad_sec"),heading:s.attitude.headingRad,altitude:s.altitudeMslM,simTime:raw.getPropertyValue("simulation/sim-time-sec"),totalSteps:runtime.totalSteps,trim:{...trimControls}};
+ const sp=Math.hypot(s.velocityBodyMps.u,s.velocityBodyMps.v,s.velocityBodyMps.w)*1.943844;
+ const landingSample=captureLandingContact(raw);
+ const guidance=getFlareGuidance({aglFt:landingSample.aglFt,verticalSpeedDownFps:landingSample.verticalSpeedDownFps,mainGearContact:landingSample.mainGearContact});
+ $("vs").textContent=landingSample.verticalSpeedDownFps.toFixed(1);
+ const landingEl=$("landing");landingEl.textContent=guidance.warning||guidance.cue;landingEl.className=guidance.warning?"warn":guidance.phase==="touchdown"?"touchdown":"";
+ $("ias").textContent=Math.round(sp);$("alt").textContent=Math.round(s.altitudeMslM*3.28084);$("hdg").textContent=Math.round((s.attitude.headingRad*180/Math.PI+360)%360);$("thr").textContent=Math.round(controls.throttle*100);$("wow").textContent=s.weightOnWheels?"GROUND":"AIR";
+ const offset=new THREE.Vector3(Math.sin(camYaw)*45,18+camPitch*25,Math.cos(camYaw)*45);const behind=offset.applyQuaternion(aircraft.quaternion);camera.position.copy(aircraft.position).add(behind);camera.lookAt(aircraft.position);
+ }
+ renderer.render(scene,camera)}
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+requestAnimationFrame(loop);init().catch(e=>{status.innerHTML='<span id="error">Fout: '+String(e).replaceAll("<","&lt;")+'</span>';console.error(e)});
+</script></body></html>
