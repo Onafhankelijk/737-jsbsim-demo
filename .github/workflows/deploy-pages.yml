@@ -73,6 +73,7 @@ jobs:
       - name: Replace Cesium world with MapLibre GL JS
         run: |
           python3 scripts/replace-cesium-with-maplibre.py site/index.html
+          python3 scripts/fix-maplibre-map-loading.py site/index.html
           python3 - <<'PY'
           import re
           from pathlib import Path
