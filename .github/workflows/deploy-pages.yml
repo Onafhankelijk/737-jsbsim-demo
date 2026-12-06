@@ -68,6 +68,75 @@ jobs:
           assert new_mode in check
           PY
 
+      - name: Add optional free-tier photorealistic city layer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("site/index.html")
+          s = p.read_text(encoding="utf-8")
+
+          replacements = [
+              (
+                  '<button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button>',
+                  '<button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button><button id="photorealEurope" type="button">FOTOREALISTISCHE STEDEN AAN</button>'
+              ),
+              (
+                  'let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null;',
+                  'let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null,cesiumOsmBuildings=null,cesiumPhotorealTileset=null;'
+              ),
+              (
+                  'if(cesiumViewer){cesiumViewer.destroy();cesiumViewer=null;}',
+                  "if(cesiumViewer){cesiumViewer.destroy();cesiumViewer=null;}cesiumOsmBuildings=null;cesiumPhotorealTileset=null;$('photorealEurope').textContent='FOTOREALISTISCHE STEDEN AAN';"
+              ),
+              (
+                  "try{const b=await Cesium.createOsmBuildingsAsync();cesiumViewer.scene.primitives.add(b);$('worldStatus').textContent='Europa 3D actief · wereldterrein + 3D-gebouwen · vliegspoor aan';}",
+                  "try{const b=await Cesium.createOsmBuildingsAsync();cesiumOsmBuildings=b;cesiumViewer.scene.primitives.add(b);$('worldStatus').textContent='Europa 3D actief · wereldterrein + OSM 3D-gebouwen · vliegspoor aan';}"
+              ),
+              (
+                  "$('activateEurope').onclick=()=>activateEuropeWorld($('cesiumToken').value);",
+                  """$('activateEurope').onclick=()=>activateEuropeWorld($('cesiumToken').value);
+          async function togglePhotorealisticEurope(){
+           if(!cesiumViewer){$('worldStatus').textContent='Activeer eerst Europa 3D met je Cesium-token.';return;}
+           if(cesiumPhotorealTileset){
+            cesiumViewer.scene.primitives.remove(cesiumPhotorealTileset);cesiumPhotorealTileset=null;
+            cesiumViewer.scene.globe.show=true;if(cesiumOsmBuildings)cesiumOsmBuildings.show=true;
+            $('photorealEurope').textContent='FOTOREALISTISCHE STEDEN AAN';
+            $('worldStatus').textContent='Wereldterrein en OSM 3D-gebouwen actief.';return;
+           }
+           $('worldStatus').textContent='Google fotorealistische 3D-steden laden…';
+           try{
+            const tiles=await Cesium.createGooglePhotorealistic3DTileset();
+            cesiumPhotorealTileset=tiles;cesiumViewer.scene.primitives.add(tiles);
+            cesiumViewer.scene.globe.show=false;if(cesiumOsmBuildings)cesiumOsmBuildings.show=false;
+            $('photorealEurope').textContent='TERUG NAAR TERREIN + OSM';
+            $('worldStatus').textContent='Google fotorealistische 3D actief waar dekking bestaat. Klik TERUG NAAR TERREIN voor volledig terrein.';
+           }catch(e){
+            console.warn('Google Photorealistic 3D Tiles niet beschikbaar:',e);
+            $('worldStatus').textContent='Fotorealistische laag niet beschikbaar (token/quota/dekking). Wereldterrein + OSM blijven actief.';
+           }
+          }
+          $('photorealEurope').onclick=togglePhotorealisticEurope;"""
+              )
+          ]
+
+          for old, new in replacements:
+              if old not in s:
+                  raise SystemExit("Expected Cesium integration anchor not found: " + old[:100])
+              s = s.replace(old, new, 1)
+
+          p.write_text(s, encoding="utf-8")
+          check = p.read_text(encoding="utf-8")
+          for marker in [
+              'id="photorealEurope"',
+              'Cesium.createGooglePhotorealistic3DTileset()',
+              'cesiumViewer.scene.globe.show=false',
+              'cesiumViewer.scene.globe.show=true',
+              'cesiumOsmBuildings=b'
+          ]:
+              assert marker in check, "Missing generated integration: " + marker
+          PY
+          node --check <(python3 -c "import re; s=open('site/index.html',encoding='utf-8').read(); print(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S|re.I)[-1])")
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
