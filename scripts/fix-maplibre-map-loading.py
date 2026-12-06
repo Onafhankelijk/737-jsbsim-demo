@@ -6,7 +6,13 @@ import sys
 
 p = Path(sys.argv[1] if len(sys.argv) > 1 else "site/index.html")
 s = p.read_text(encoding="utf-8")
-s = s.replace("maplibre-gl@6.21.0", "maplibre-gl@6.16.0")
+# MapLibre GL JS v6 is ESM-only and does not expose window.maplibregl
+# through a classic script tag. This legacy simulator uses the global API,
+# so pin the compatible v5 UMD build and use jsDelivr for both assets.
+s = s.replace("https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css", "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css")
+s = s.replace("https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.js", "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js")
+s = s.replace("https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css", "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css")
+s = s.replace("https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.js", "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js")
 
 old = "flightMap=new maplibregl.Map({"
 new = """let fallbackLevel=0,mapLayersReady=false;
