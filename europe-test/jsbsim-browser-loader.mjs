@@ -1,6 +1,6 @@
 /** Browser-side loader for the verified JSBSim WASM build and aircraft data. */
 export async function loadJsbsimModel({
-  baseUrl = new URL("./", location.href),
+  baseUrl = new URL("../", location.href),
   aircraft = "737",
   dt = 1 / 120,
   initialConditions = {},
