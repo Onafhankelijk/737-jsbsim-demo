@@ -39,10 +39,12 @@ if start < 0 or end < 0 or tail_end < 0:
 end = tail_end + len(tail)
 new = r"""function initEuropeMap(){
  if(!window.maplibregl){$('worldStatus').textContent='MapLibre kon niet laden. Controleer je internetverbinding.';return;}
- flightMap=new maplibregl.Map({container:'mapWorld',style:'https://styles.maptoolkit.org/street-3d.json',center:[12,51],zoom:5,pitch:58,bearing:0,maxPitch:85,attributionControl:{compact:false},canvasContextAttributes:{antialias:true}});
+ flightMap=new maplibregl.Map({container:'mapWorld',style:'https://api.maptiler.com/maps/streets-v2/style.json?key=__MAPTILER_KEY__',center:[12,51],zoom:5,pitch:58,bearing:0,maxPitch:85,attributionControl:{compact:false},canvasContextAttributes:{antialias:true}});
  flightMap.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
  flightMap.on('load',()=>{
   flightMapReady=true;
+  flightMap.addSource('maptiler-dem',{type:'raster-dem',url:'https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=__MAPTILER_KEY__',tileSize:256,encoding:'mapbox'});
+  flightMap.setTerrain({source:'maptiler-dem',exaggeration:1.35});
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
   flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[12,51]}}});
