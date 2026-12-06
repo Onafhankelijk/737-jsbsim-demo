@@ -78,7 +78,7 @@ jobs:
           replacements = [
               (
                   '<button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button>',
-                  '<button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button><button id="photorealEurope" type="button">FOTOREALISTISCHE STEDEN AAN</button>'
+                  '<button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button><button id="photorealEurope" type="button">FOTOREALISTISCHE STEDEN AAN</button><small style="display:block;color:#a9c5d8;margin-top:5px">Gratis basis: wereldterrein + OSM-gebouwen. Google 3D-steden gebruiken de Cesium Community-maandquota.</small>'
               ),
               (
                   'let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null;',
@@ -135,7 +135,16 @@ jobs:
           ]:
               assert marker in check, "Missing generated integration: " + marker
           PY
-          node --check <(python3 -c "import re; s=open('site/index.html',encoding='utf-8').read(); print(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S|re.I)[-1])")
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("site/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', s, re.S | re.I)
+          if not scripts:
+              raise SystemExit("No inline simulator script found.")
+          Path("/tmp/737-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/737-inline.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
