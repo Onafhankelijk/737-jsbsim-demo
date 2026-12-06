@@ -1,13 +1,29 @@
 # Boeing 737-800 JSBSim demo
 
-This repository publishes the browser demo through GitHub Pages.
+De Europese Boeing 737-simulator staat online via GitHub Pages.
 
-## Add the demo archive
+## Start de simulator
 
-Upload the GitHub Actions artifact ZIP named `playable-jsbsim-737.zip` to the root of this repository. Keep the ZIP filename exactly as shown.
+Open de simulator rechtstreeks in je browser:
 
-After the upload, the **Publish JSBSim demo to GitHub Pages** workflow starts automatically. When it succeeds, the demo will be available at:
+https://onafhankelijk.github.io/737-jsbsim-demo/europe-test/playable.html
 
-https://onafhankelijk.github.io/737-jsbsim-demo/playable.html
+De simulator is bedoeld voor moderne browsers (ook ChromeOS/Chromebook). Er is geen Linux-installatie nodig. De eerste keer moeten de JSBSim-bestanden, terreinhoogtes en satellietbeelden worden geladen; dat kan even duren en vereist internet.
 
-The page is served over HTTPS so the browser can load the JSBSim WebAssembly and model files.
+## Bronbestanden
+
+- `europe-test/` bevat de Europese browserdemo en bijbehorende modules.
+- `737-europa-startknop-fix.zip` is de geüploade ZIP-back-up.
+- `.github/workflows/deploy-pages.yml` publiceert de demo naar GitHub Pages.
+
+## Besturing
+
+- Pijltjes: pitch en roll
+- A / D: rudder
+- W / S: throttle
+- F: flaps
+- G: landingsgestel
+- B: spoilers
+- P: pauze
+- R: vlucht herladen
+- Muis slepen: camera draaien
