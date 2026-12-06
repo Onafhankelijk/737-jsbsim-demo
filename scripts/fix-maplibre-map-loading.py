@@ -37,12 +37,7 @@ new = """flightMap.on('error',e=>{
   const err=e&&e.error?e.error:e;
   console.warn('MapLibre kaartfout:',err||e);
   if(!mapLayersReady&&fallbackLevel===0){
-   fallbackLevel=1;$('worldStatus').textContent='3D-kaart niet beschikbaar; gewone kaart wordt geladen…';
-   try{flightMap.setStyle('https://styles.maptoolkit.org/street.json');}catch(x){console.warn(x);}
-   return;
-  }
-  if(!mapLayersReady&&fallbackLevel===1){
-   fallbackLevel=2;$('worldStatus').textContent='Kaartprovider niet bereikbaar; OpenStreetMap-reservekaart wordt geladen…';
+   fallbackLevel=2;$('worldStatus').textContent='MapTiler niet bereikbaar; OpenStreetMap-reservekaart wordt geladen…';
    try{flightMap.setStyle(osmFallbackStyle);}catch(x){console.warn(x);}
    return;
   }
