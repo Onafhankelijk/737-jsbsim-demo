@@ -1,4 +1,4 @@
-name: Publish Boeing 737 Europa simulator to GitHub Pages
+name: Publish Boeing 737 Europa simulator to GitHub Pages - flight fallback
 
 on:
   push:
