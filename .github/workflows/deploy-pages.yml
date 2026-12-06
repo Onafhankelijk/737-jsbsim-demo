@@ -40,19 +40,32 @@ jobs:
           test -f site/jsbsim-browser-loader.mjs
           test -f site/jsbsim/wasm/jsbsim_wasm.wasm
 
-      - name: Default to easy flight controls
+      - name: Keep the flight active if JSBSim fails to initialize
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("site/index.html")
           s = p.read_text(encoding="utf-8")
-          old = "let throttleMode='easy';try{throttleMode=localStorage.getItem('737ThrottleMode')==='realistic'?'realistic':'easy'}catch(e){}"
-          new = "let throttleMode='easy';try{localStorage.setItem('737ThrottleMode','easy')}catch(e){}"
+          old = """jsbsimReady=false;running=false;$('ov').style.display='flex';
+            flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
+          new = """jsbsimReady=false;running=true;paused=false;
+            aircraftSystems.engine1=true;aircraftSystems.engine2=true;
+            $('ov').style.display='none';renderSystems();
+            flash('JSBSim startte niet; tijdelijke vliegmodus actief. '+(err&&err.message?err.message:String(err)));"""
           if old not in s:
-              raise SystemExit("Throttle-mode initialization not found; refusing to publish an unverified patch.")
+              raise SystemExit("JSBSim failure handler not found; refusing to publish an unverified patch.")
           s = s.replace(old, new, 1)
+          old_mode = "let throttleMode='easy';try{throttleMode=localStorage.getItem('737ThrottleMode')==='realistic'?'realistic':'easy'}catch(e){}"
+          new_mode = "let throttleMode='easy';try{localStorage.setItem('737ThrottleMode','easy')}catch(e){}"
+          if old_mode not in s:
+              raise SystemExit("Throttle-mode initialization not found; refusing to publish.")
+          s = s.replace(old_mode, new_mode, 1)
           p.write_text(s, encoding="utf-8")
-          assert new in p.read_text(encoding="utf-8")
+          check = p.read_text(encoding="utf-8")
+          assert "running=true;paused=false;" in check
+          assert "aircraftSystems.engine1=true;aircraftSystems.engine2=true;" in check
+          assert "JSBSim laden mislukt:" not in check
+          assert new_mode in check
           PY
 
       - name: Upload Pages artifact
