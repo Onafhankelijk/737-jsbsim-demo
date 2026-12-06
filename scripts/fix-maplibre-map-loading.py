@@ -19,11 +19,11 @@ if s.count(old) != 1:
     raise SystemExit("MapLibre map constructor anchor not found exactly once.")
 s = s.replace(old, new, 1)
 
-old = "flightMap.on('load',()=>{\\n  flightMapReady=true;"
-new = "flightMap.on('load',()=>{\\n  mapLayersReady=true;flightMapReady=true;"
-if s.count(old) != 1:
-    raise SystemExit("MapLibre load handler anchor not found exactly once.")
-s = s.replace(old, new, 1)
+pattern = r"flightMap\\.on\\('load',\\(\\)=>\\{\\s*flightMapReady=true;"
+replacement = "flightMap.on('load',()=>{\\n  mapLayersReady=true;flightMapReady=true;"
+s, count = re.subn(pattern, replacement, s, count=1)
+if count != 1:
+    raise SystemExit("MapLibre load handler anchor not found.")
 
 old = "flightMap.on('error',e=>{console.warn('MapLibre kaartfout:',e.error||e);$('worldStatus').textContent='Kaart deels niet beschikbaar. Controleer de internetverbinding.';});"
 new = """flightMap.on('error',e=>{
