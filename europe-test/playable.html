@@ -74,7 +74,7 @@ renderer.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.cli
 renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;camYaw-=(e.clientX-drag.x)*.004;camPitch=Math.max(-.1,Math.min(.8,camPitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}});
 renderer.domElement.addEventListener("pointerup",()=>drag=null);
 async function init(){
- const loaded=await loadJsbsimModel({baseUrl:location.href,dt:1/120,initialConditions:{"ic/lat-geod-deg":52.3086,"ic/long-gc-deg":4.7639,"ic/terrain-elevation-ft":0,"ic/h-sl-ft":8000,"ic/vc-kts":250,"ic/psi-true-deg":90,"ic/gamma-deg":0,"ic/theta-deg":0},onProgress:text=>status.textContent=text});
+ const loaded=await loadJsbsimModel({baseUrl:new URL("../",location.href),dt:1/120,initialConditions:{"ic/lat-geod-deg":52.3086,"ic/long-gc-deg":4.7639,"ic/terrain-elevation-ft":0,"ic/h-sl-ft":8000,"ic/vc-kts":250,"ic/psi-true-deg":90,"ic/gamma-deg":0,"ic/theta-deg":0},onProgress:text=>status.textContent=text});
  raw=loaded.raw;const set=(p,v)=>raw.setPropertyValue(p,v);
  set("propulsion/set-running",-1);set("gear/gear-cmd-norm",1);set("fcs/flap-cmd-norm",.25);set("fcs/throttle-cmd-norm[0]",.72);set("fcs/throttle-cmd-norm[1]",.72);set("simulation/do_simple_trim",1);for(let i=0;i<600;i++)raw.run();status.textContent="Vlucht trim klaar · besturing starten…";
  trimControls={pitch:raw.getPropertyValue("fcs/elevator-cmd-norm"),roll:raw.getPropertyValue("fcs/aileron-cmd-norm"),yaw:raw.getPropertyValue("fcs/rudder-cmd-norm"),throttle:raw.getPropertyValue("fcs/throttle-cmd-norm[0]")};
