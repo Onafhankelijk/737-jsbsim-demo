@@ -1,29 +1,32 @@
-# Boeing 737-800 JSBSim demo
+# Boeing 737-800 Europa 3D simulator
 
-De Europese Boeing 737-simulator staat online via GitHub Pages.
+## Start de juiste versie
 
-## Start de simulator
+Open de nieuwste geüploade simulator via GitHub Pages:
 
-Open de simulator rechtstreeks in je browser:
+https://onafhankelijk.github.io/737-jsbsim-demo/
 
-https://onafhankelijk.github.io/737-jsbsim-demo/europe-test/playable.html
+Dit is de geïntegreerde Europa 3D-versie uit `737-europa-startknop-fix.zip` (met het hoofdmenu en de knop START VLUCHT). De site wordt rechtstreeks uit die ZIP gepubliceerd; de oude losse `europe-test/playable.html` is niet de startpagina van deze versie.
 
-De simulator is bedoeld voor moderne browsers (ook ChromeOS/Chromebook). Er is geen Linux-installatie nodig. De eerste keer moeten de JSBSim-bestanden, terreinhoogtes en satellietbeelden worden geladen; dat kan even duren en vereist internet.
+## Eerste keer starten
 
-## Bronbestanden
-
-- `europe-test/` bevat de Europese browserdemo en bijbehorende modules.
-- `737-europa-startknop-fix.zip` is de geüploade ZIP-back-up.
-- `.github/workflows/deploy-pages.yml` publiceert de demo naar GitHub Pages.
+- Gebruik Chrome of een andere moderne browser; Linux installeren is niet nodig.
+- Internet is nodig om CesiumJS, wereldwijd terrein en 3D-gebouwen te laden.
+- Vul in de simulator je eigen Cesium ion access token in en klik op **ACTIVEER EUROPA 3D**.
+- Kies daarna een luchthaven en klik op **START VLUCHT**.
 
 ## Besturing
 
-- Pijltjes: pitch en roll
-- A / D: rudder
-- W / S: throttle
-- F: flaps
-- G: landingsgestel
-- B: spoilers
+- C: cockpit / buitenaanzicht
+- I: cockpitpaneel tonen/verbergen
+- E: systeemvenster
 - P: pauze
-- R: vlucht herladen
-- Muis slepen: camera draaien
+- W/S: gas; pijltjestoetsen: besturing
+- G: landingsgestel; F/V: flaps
+
+## Bronbestanden
+
+- `737-europa-startknop-fix.zip`: de volledige simulatorversie die wordt gepubliceerd.
+- `.github/workflows/deploy-pages.yml`: publiceert de ZIP-inhoud naar GitHub Pages en maakt het hoofdscherm de startpagina.
+
+Let op: dit is een experimentele simulator. Cesium-terreinbotsing is nog niet aangesloten op JSBSim.
