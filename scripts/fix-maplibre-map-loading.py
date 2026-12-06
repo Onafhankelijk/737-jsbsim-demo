@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Harden MapLibre startup and fall back when the 3D basemap cannot load."""
 from pathlib import Path
+import re
 import sys
 
 p = Path(sys.argv[1] if len(sys.argv) > 1 else "site/index.html")
@@ -19,8 +20,8 @@ if s.count(old) != 1:
     raise SystemExit("MapLibre map constructor anchor not found exactly once.")
 s = s.replace(old, new, 1)
 
-pattern = r"flightMap\.on\('load',\(\)=>\{\s*flightMapReady=true;"
-replacement = "flightMap.on('load',()=>{\n  mapLayersReady=true;flightMapReady=true;"
+pattern = r"flightMap\\.on\\('load',\\(\\)=>\\{\\s*flightMapReady=true;"
+replacement = "flightMap.on('load',()=>{\\n  mapLayersReady=true;flightMapReady=true;"
 s, count = re.subn(pattern, replacement, s, count=1)
 if count != 1:
     raise SystemExit("MapLibre load handler anchor not found.")
