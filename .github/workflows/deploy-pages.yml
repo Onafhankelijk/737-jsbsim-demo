@@ -40,6 +40,24 @@ jobs:
           test -f site/jsbsim-browser-loader.mjs
           test -f site/jsbsim/wasm/jsbsim_wasm.wasm
 
+      - name: Keep flight running if JSBSim initialization fails
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("site/index.html")
+          s = p.read_text(encoding="utf-8")
+          old = """jsbsimReady=false;running=false;$('ov').style.display='flex';
+            flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
+          new = """jsbsimReady=false;running=true;paused=false;$('ov').style.display='none';setMenuBackdrop(false);
+            flash('JSBSim kon niet starten; tijdelijke vluchtmodus actief. Fout: '+(err&&err.message?err.message:String(err)));"""
+          if old not in s:
+              raise SystemExit("Expected JSBSim error handler not found; refusing to publish an unpatched build.")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
+          check = p.read_text(encoding="utf-8")
+          assert "tijdelijke vluchtmodus actief" in check
+          assert "JSBSim laden mislukt:" not in check
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
