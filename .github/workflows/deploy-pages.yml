@@ -5,6 +5,7 @@ on:
     paths:
       - "playable-jsbsim-737.zip"
       - ".github/workflows/deploy-pages.yml"
+      - "europe-test/**"
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,9 @@ jobs:
           mkdir -p site
           unzip -q playable-jsbsim-737.zip -d site
           test -f site/playable.html
+          mkdir -p site/europe-test
+          cp -R europe-test/. site/europe-test/
+          test -f site/europe-test/playable.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
