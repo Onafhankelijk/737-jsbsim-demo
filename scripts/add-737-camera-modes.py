@@ -48,8 +48,8 @@ if(!window.__737CameraApply){
  const cam=CAMERA_NAME, canvas=document.getElementById('c');
  let mode='chase',inputMode='flight',radius=19,theta=0,phi=1.38,drag=false,lastX=0,lastY=0;
  const setMode=m=>{
-  mode=m;
-  if(canvas)canvas.style.pointerEvents=inputMode==='flight'?'auto':'none';
+  mode=m;view=m==='cockpit'?1:0;
+  if(canvas)canvas.style.pointerEvents=m==='free'?'auto':'none';
   document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.classList.toggle('active',b.dataset.cam===m));
   const hint=document.getElementById('737CameraHint');
   if(hint)hint.textContent=m==='free'?'Sleep om rond te kijken · scroll om in/uit te zoomen':m==='cockpit'?'Cockpitperspectief':'Externe volgcamera achter de 737';
@@ -70,15 +70,13 @@ if(!window.__737CameraApply){
   canvas.addEventListener('wheel',e=>{if(mode!=='free')return;e.preventDefault();radius=Math.max(4,Math.min(90,radius+e.deltaY*.025));},{passive:false});
  }
  window.__737CameraApply=()=>{
-  if(!cam||!cam.position||!cam.lookAt)return;
-  if(mode==='cockpit'){
-   cam.position.set(0,2.1,2.0);cam.up.set(0,1,0);cam.lookAt(0,2.0,65);
-  }else if(mode==='chase'){
-   cam.position.set(0,5.5,-19);cam.up.set(0,1,0);cam.lookAt(0,1.8,0);
-  }else{
-   const x=radius*Math.sin(phi)*Math.sin(theta),y=radius*Math.cos(phi),z=radius*Math.sin(phi)*Math.cos(theta);
-   cam.position.set(x,y,z);cam.up.set(0,1,0);cam.lookAt(0,1.5,0);
-  }
+  if(!cam||!cam.position||!cam.lookAt||!pos||!q)return;
+  // The simulator camera(dt) already follows the aircraft for cockpit and chase.
+  // Keep those live coordinates instead of snapping the camera to world origin.
+  if(mode==='cockpit'||mode==='chase')return;
+  const x=radius*Math.sin(phi)*Math.sin(theta),y=radius*Math.cos(phi),z=radius*Math.sin(phi)*Math.cos(theta);
+  cam.position.copy(pos).add(new THREE.Vector3(x,y,z));
+  cam.up.set(0,1,0);cam.lookAt(pos.x,pos.y+1.5,pos.z);
   if(cam.updateMatrixWorld)cam.updateMatrixWorld();
  };
  setMode('chase');
