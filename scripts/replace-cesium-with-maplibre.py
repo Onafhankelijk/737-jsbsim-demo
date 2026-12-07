@@ -90,7 +90,6 @@ new = r"""function initEuropeMap(){
   };
   flightMap.addLayer(aircraft3DLayer);
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
-  flightMap.addLayer({id:'737-flight-position-label-overlay',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,2.4],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
   flightMap.resize();
  });
