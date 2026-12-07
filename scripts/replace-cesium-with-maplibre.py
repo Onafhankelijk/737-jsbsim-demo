@@ -41,6 +41,7 @@ new = r"""function initEuropeMap(){
  if(!window.maplibregl){$('worldStatus').textContent='MapLibre kon niet laden. Controleer je internetverbinding.';return;}
  flightMap=new maplibregl.Map({container:'mapWorld',style:'https://api.maptiler.com/maps/streets-v2/style.json?key=__MAPTILER_KEY__',center:[5.3,52.1],zoom:7,pitch:48,bearing:0,maxPitch:85,scrollZoom:true,dragPan:true,doubleClickZoom:true,keyboard:true,attributionControl:{compact:false},canvasContextAttributes:{antialias:true}});
  flightMap.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:true,visualizePitch:true}),'bottom-right');
+ let aircraftLngLat=[selectedAirport.lon,selectedAirport.lat],aircraftAltitudeM=20,aircraftHeadingDeg=0,aircraft3DLayer=null;
   $('mapZoomIn').onclick=()=>flightMap.zoomIn({duration:250});
   $('mapZoomOut').onclick=()=>flightMap.zoomOut({duration:250});
   $('mapResetView').onclick=()=>{followEurope=false;$('followEurope').textContent='VOLG VLIEGTUIG: UIT';flightMap.easeTo({center:[5.3,52.1],zoom:8,pitch:48,bearing:0,duration:500});};
@@ -51,8 +52,6 @@ new = r"""function initEuropeMap(){
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
   flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:aircraftLngLat}}});
-  // Shared aircraft state: map rendering and the live flight channel use the same scope.
-  let aircraftLngLat=[selectedAirport.lon,selectedAirport.lat],aircraftAltitudeM=20,aircraftHeadingDeg=0,aircraft3DLayer=null;
   // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
   aircraft3DLayer={
    id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
