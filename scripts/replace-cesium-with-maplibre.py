@@ -52,6 +52,8 @@ new = r"""function initEuropeMap(){
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
   flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:aircraftLngLat}}});
+  // Always show a clear aircraft glyph as a fallback, even if the WebGL 3D layer cannot render.
+  flightMap.addLayer({id:'737-aircraft-visible-symbol',type:'symbol',source:'737-flight-position',layout:{'text-field':'✈','text-font':['Open Sans Bold','Arial Unicode MS Bold'],'text-size':38,'text-rotate':aircraftHeadingDeg,'text-rotation-alignment':'map','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#ffb52e','text-halo-color':'#101820','text-halo-width':2.5}});
   // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
   aircraft3DLayer={
    id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
