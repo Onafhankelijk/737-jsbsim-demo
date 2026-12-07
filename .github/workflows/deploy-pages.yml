@@ -47,6 +47,32 @@ jobs:
           test -f site/jsbsim-browser-loader.mjs
           test -f site/jsbsim/wasm/jsbsim_wasm.wasm
 
+      - name: Diagnose the remaining fixed orange marker
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("site/index.html").read_text(encoding="utf-8")
+          terms = ["#ff9b35", "#ff9800", "#ffa500", "orange", "Cesium.PointGraphics", "billboard", "PointPrimitive", "circleMarker", "markerColor"]
+          seen = set()
+          for term in terms:
+              start = 0
+              count = 0
+              while True:
+                  i = s.lower().find(term.lower(), start)
+                  if i < 0 or count >= 4:
+                      break
+                  a, b = max(0, i-220), min(len(s), i+360)
+                  snippet = re.sub(r"\\s+", " ", s[a:b])
+                  key = (a,b)
+                  if key not in seen:
+                      print(f"\\n--- {term} at {i} ---\\n{snippet}")
+                      seen.add(key)
+                  count += 1
+                  start = i + len(term)
+          print(f"\\nHTML size: {len(s)} characters")
+          PY
+
       - name: Keep the flight active if JSBSim fails to initialize
         run: |
           python3 - <<'PY'
