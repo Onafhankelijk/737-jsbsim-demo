@@ -14,7 +14,7 @@ def once(old, new, label):
 
 once(
  '<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css"><script>window.CESIUM_BASE_URL="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/";</script><script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>',
- '<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css"><script src="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+ '<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css"><script src="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>',
  "MapLibre imports")
 once(
  '#cesiumWorld{position:fixed;inset:0;z-index:0;background:#071321;visibility:hidden}',
@@ -76,7 +76,7 @@ new = r"""function initEuropeMap(){
      model.position.sub(center);
      const horizontalSpan=Math.max(size.x,size.z);
      if(horizontalSpan>0)model.scale.setScalar(35.8/horizontalSpan);
-     model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;m.needsUpdate=true;});}}});
+     model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.encoding=THREE.sRGBEncoding;m.needsUpdate=true;});}}});
      this.plane.add(model);
      this.modelLoaded=true;
      map.triggerRepaint();
