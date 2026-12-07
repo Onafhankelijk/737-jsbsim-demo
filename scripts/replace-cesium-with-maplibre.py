@@ -93,7 +93,6 @@ new = r"""function initEuropeMap(){
     this.renderer.render(this.scene,this.camera);
    }
   };
-  flightMap.addLayer(aircraft3DLayer);
   // A DOM overlay guarantees that the aircraft remains visible even if the
   // shared WebGL canvas/custom Three.js layer is hidden or fails to render.
   const aircraftOverlay=document.createElement('div');
@@ -110,6 +109,10 @@ new = r"""function initEuropeMap(){
   };
   flightMap.on('render',positionAircraftOverlay);
   positionAircraftOverlay();
+  // The fallback overlay is installed first. A Three.js/WebGL context conflict
+  // must never abort map initialization or hide the moving aircraft marker.
+  try { flightMap.addLayer(aircraft3DLayer); }
+  catch(err) { console.warn('3D aircraft layer unavailable; visible overlay remains active',err); }
   window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
   $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
