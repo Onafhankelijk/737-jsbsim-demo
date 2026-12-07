@@ -48,6 +48,7 @@ if(!window.__737CameraApply){
  let mode='chase',radius=19,theta=0,phi=1.38,drag=false,lastX=0,lastY=0;
  const setMode=m=>{
   mode=m;
+  if(canvas)canvas.style.pointerEvents=m==='free'?'auto':'none';
   document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.classList.toggle('active',b.dataset.cam===m));
   const hint=document.getElementById('737CameraHint');
   if(hint)hint.textContent=m==='free'?'Sleep om rond te kijken · scroll om in/uit te zoomen':m==='cockpit'?'Cockpitperspectief':'Externe volgcamera achter de 737';
