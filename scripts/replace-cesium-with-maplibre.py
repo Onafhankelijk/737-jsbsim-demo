@@ -53,7 +53,7 @@ new = r"""function initEuropeMap(){
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
   flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:aircraftLngLat}}});
   // Always show a clear aircraft glyph as a fallback, even if the WebGL 3D layer cannot render.
-  flightMap.addLayer({id:'737-aircraft-visible-symbol',type:'symbol',source:'737-flight-position',layout:{'text-field':'✈','text-font':['Open Sans Bold','Arial Unicode MS Bold'],'text-size':38,'text-rotate':aircraftHeadingDeg,'text-rotation-alignment':'map','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#ffb52e','text-halo-color':'#101820','text-halo-width':2.5}});
+  // The Three.js 737 model is the only aircraft representation.
   // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
   aircraft3DLayer={
    id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
@@ -123,23 +123,8 @@ new = r"""function initEuropeMap(){
   // shared WebGL canvas/custom Three.js layer is hidden or fails to render.
   const aircraftOverlay=document.createElement('div');
   aircraftOverlay.id='737-visible-aircraft-overlay';
-  aircraftOverlay.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="72" height="72" aria-label="Boeing 737"><path d="M50 3 C54 10 56 24 57 36 L96 49 L96 57 L58 53 L56 81 L70 91 L70 96 L50 91 L30 96 L30 91 L44 81 L42 53 L4 57 L4 49 L43 36 C44 24 46 10 50 3Z" fill="#f3f7fb" stroke="#102b43" stroke-width="3" stroke-linejoin="round"/><path d="M44 70 L56 70 L56 78 L44 78Z" fill="#1767a5"/></svg>';
-  Object.assign(aircraftOverlay.style,{position:'fixed',left:'0',top:'0',zIndex:'10010',width:'72px',height:'72px',pointerEvents:'none',transform:'translate(-50%,-50%)',display:'none',filter:'drop-shadow(0 2px 4px #00111f)'});
-  document.body.appendChild(aircraftOverlay);
-  const positionAircraftOverlay=()=>{
-   if(!flightMap||!flightMapReady)return;
-   const p=flightMap.project(aircraftLngLat);
-   aircraftOverlay.style.left=p.x+'px';aircraftOverlay.style.top=p.y+'px';
-   aircraftOverlay.style.transform='translate(-50%,-50%) rotate('+aircraftHeadingDeg+'deg)';
-   aircraftOverlay.style.display=(p.x>-80&&p.x<innerWidth+80&&p.y>-80&&p.y<innerHeight+80)?'block':'none';
-  };
-  flightMap.on('render',positionAircraftOverlay);
-  positionAircraftOverlay();
-  // The fallback overlay is installed first. A Three.js/WebGL context conflict
-  // must never abort map initialization or hide the moving aircraft marker.
-  try { flightMap.addLayer(aircraft3DLayer); }
-  catch(err) { console.warn('3D aircraft layer unavailable; visible overlay remains active',err); }
-  window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
+  aircraftOverlay.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" vie  // Add the actual detailed Three.js 737 model directly to the map.
+eg,duration:900,essential:true});flightMap.triggerRepaint();};
   $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
