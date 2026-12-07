@@ -94,6 +94,22 @@ new = r"""function initEuropeMap(){
    }
   };
   flightMap.addLayer(aircraft3DLayer);
+  // A DOM overlay guarantees that the aircraft remains visible even if the
+  // shared WebGL canvas/custom Three.js layer is hidden or fails to render.
+  const aircraftOverlay=document.createElement('div');
+  aircraftOverlay.id='737-visible-aircraft-overlay';
+  aircraftOverlay.textContent='✈';
+  Object.assign(aircraftOverlay.style,{position:'fixed',left:'0',top:'0',zIndex:'10010',fontSize:'46px',lineHeight:'1',fontWeight:'900',color:'#ffd34e',textShadow:'0 2px 3px #00111f,0 0 7px #00111f',pointerEvents:'none',transform:'translate(-50%,-50%)',display:'none'});
+  document.body.appendChild(aircraftOverlay);
+  const positionAircraftOverlay=()=>{
+   if(!flightMap||!flightMapReady)return;
+   const p=flightMap.project(aircraftLngLat);
+   aircraftOverlay.style.left=p.x+'px';aircraftOverlay.style.top=p.y+'px';
+   aircraftOverlay.style.transform='translate(-50%,-50%) rotate('+aircraftHeadingDeg+'deg)';
+   aircraftOverlay.style.display=(p.x>-80&&p.x<innerWidth+80&&p.y>-80&&p.y<innerHeight+80)?'block':'none';
+  };
+  flightMap.on('render',positionAircraftOverlay);
+  positionAircraftOverlay();
   window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
   $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
