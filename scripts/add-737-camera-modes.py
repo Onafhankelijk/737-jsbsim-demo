@@ -33,6 +33,7 @@ panel = r"""
  <button type="button" data-cam="cockpit">COCKPIT</button>
  <button type="button" data-cam="chase" class="active">ACHTER DE 737</button>
  <button type="button" data-cam="free">VRIJ</button>
+ <button type="button" data-input="map">KAART BEDIENEN</button>
  <small id="737CameraHint">Sleep om rond te kijken · scroll om in/uit te zoomen</small>
 </div>
 """
@@ -45,15 +46,23 @@ hook = r"""
 /* 737 external camera modes */
 if(!window.__737CameraApply){
  const cam=CAMERA_NAME, canvas=document.getElementById('c');
- let mode='chase',radius=19,theta=0,phi=1.38,drag=false,lastX=0,lastY=0;
+ let mode='chase',inputMode='flight',radius=19,theta=0,phi=1.38,drag=false,lastX=0,lastY=0;
  const setMode=m=>{
   mode=m;
-  if(canvas)canvas.style.pointerEvents=m==='free'?'auto':'none';
+  if(canvas)canvas.style.pointerEvents=inputMode==='flight'?'auto':'none';
   document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.classList.toggle('active',b.dataset.cam===m));
   const hint=document.getElementById('737CameraHint');
   if(hint)hint.textContent=m==='free'?'Sleep om rond te kijken · scroll om in/uit te zoomen':m==='cockpit'?'Cockpitperspectief':'Externe volgcamera achter de 737';
  };
- document.querySelectorAll('[id="737CameraPanel"] button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.cam)));
+ document.querySelectorAll('[id="737CameraPanel"] button[data-cam]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.cam)));
+ const mapInput=document.querySelector('[id="737CameraPanel"] button[data-input="map"]');
+ if(mapInput)mapInput.addEventListener('click',()=>{
+  inputMode=inputMode==='flight'?'map':'flight';
+  if(canvas)canvas.style.pointerEvents=inputMode==='flight'?'auto':'none';
+  mapInput.textContent=inputMode==='map'?'VLIEGEN HERVATTEN':'KAART BEDIENEN';
+  const hint=document.getElementById('737CameraHint');
+  if(hint)hint.textContent=inputMode==='map'?'Kaart actief: scroll om te zoomen en sleep om te verschuiven':'Vliegbediening actief';
+ });
  if(canvas){
   canvas.addEventListener('pointerdown',e=>{if(mode!=='free')return;drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(!drag||mode!=='free')return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.12,Math.min(3.02,phi+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;});
