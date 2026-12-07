@@ -13,7 +13,7 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
 
 once(
- '<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css"><script>window.CESIUM_BASE_URL="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/";</script><script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+ '<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css"><script>window.CESIUM_BASE_URL="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/";</script><script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/loaders/GLTFLoader.js"></script>',
  '<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css"><script src="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
  "MapLibre imports")
 once(
@@ -62,49 +62,29 @@ new = r"""function initEuropeMap(){
     this.camera=new THREE.Camera();
     this.renderer=new THREE.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});
     this.renderer.autoClear=false;
-    function makeOriginal737(){
-     const g=new THREE.Group(),white=new THREE.MeshStandardMaterial({color:0xf0f3f6,metalness:.18,roughness:.48}),navy=new THREE.MeshStandardMaterial({color:0x183e68,metalness:.15,roughness:.42}),blue=new THREE.MeshStandardMaterial({color:0x1767a8,metalness:.15,roughness:.42}),glass=new THREE.MeshStandardMaterial({color:0x163248,metalness:.35,roughness:.2}),rubber=new THREE.MeshStandardMaterial({color:0x171a1d,roughness:.9}),metal=new THREE.MeshStandardMaterial({color:0x697783,metalness:.7,roughness:.35});
-     function add(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=g){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m;}
-     // Fuselage, nose and tail cone; aircraft forward is local -Z.
-     add(new THREE.CylinderGeometry(.88,1.08,27,24),white,0,0,0,Math.PI/2);
-     add(new THREE.ConeGeometry(1.08,5.5,24),white,0,0,-16.2,-Math.PI/2);
-     add(new THREE.ConeGeometry(.88,3.8,20),white,0,0,15.2,Math.PI/2);
-     // Blue lower fuselage stripe.
-     add(new THREE.BoxGeometry(1.82,.12,18),blue,0,-.48,1);
-     // Swept wings.
-     function wing(side,rootX,tipX,rootFront,rootBack,tipFront,tipBack,y,mat){
-      const v=side>0?[rootX,y,rootFront,rootX,y,rootBack,tipX,y,tipBack,rootX,y,rootFront,tipX,y,tipBack,tipX,y,tipFront]:[-rootX,y,rootFront,-tipX,y,tipBack,-rootX,y,rootBack,-rootX,y,rootFront,-tipX,y,tipFront,-tipX,y,tipBack];
-      const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();add(geo,mat,0,0,0,0,0,0,g).material.side=THREE.DoubleSide;
-     }
-     wing(1,1,16,-3.6,5.2,1.1,3.5,-.22,white);wing(-1,1,16,-3.6,5.2,1.1,3.5,-.22,white);
-     // Wing flap surfaces and winglets.
-     for(const side of [-1,1]){
-      add(new THREE.BoxGeometry(5.5,.12,1.1),navy,side*8.6,-.12,3.9);
-      add(new THREE.BoxGeometry(.22,2.1,2.0),white,side*15.8,.78,2.1);
-      // Twin-engine nacelles under each wing.
-      add(new THREE.CylinderGeometry(.82,.92,5.2,24),white,side*6.8,-1.05,1.5,Math.PI/2);
-      add(new THREE.CylinderGeometry(.69,.69,.18,24),metal,side*6.8,-1.05,-1.15,Math.PI/2);
-      add(new THREE.CylinderGeometry(.54,.54,.2,24),glass,side*6.8,-1.05,-1.28,Math.PI/2);
-      add(new THREE.CylinderGeometry(.24,.24,.35,16),metal,side*6.8,-1.05,-1.42,Math.PI/2);
-     }
-     // Tailplane and vertical fin.
-     wing(1,.7,5.5,7.3,10.3,8.2,10.0,1.05,white);wing(-1,.7,5.5,7.3,10.3,8.2,10.0,1.05,white);
-     const fin=new THREE.BufferGeometry();fin.setAttribute("position",new THREE.Float32BufferAttribute([0,.6,10.8,0,1.0,14.7,0,7.8,12.7,0,.6,10.8,0,7.8,12.7,0,2.2,8.8],3));fin.computeVertexNormals();add(fin,blue,0,0,0,0,0,0,g).material.side=THREE.DoubleSide;
-     // Cockpit glazing and passenger windows.
-     for(const side of [-1,1]){
-      for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.07,.22,.46),glass,side*.82,.42,-14.5+i*.48,0,side*.18,0);
-      for(let i=0;i<22;i++)add(new THREE.BoxGeometry(.055,.13,.22),glass,side*.88,.18,-10.5+i*.92,0,side*.12,0);
-     }
-     // Landing gear and wheels are grouped so gear command can hide/show them.
-     const gear=new THREE.Group();g.add(gear);
-     function wheel(x,y,z,r=.48){add(new THREE.CylinderGeometry(r,r,.28,16),rubber,x,y,z,0,0,Math.PI/2,gear);add(new THREE.CylinderGeometry(r*.45,r*.45,.3,12),metal,x,y,z,0,0,Math.PI/2,gear);}
-     for(const side of [-1,1]){add(new THREE.CylinderGeometry(.12,.12,2.0,10),metal,side*3.1,-1.05,5.2,0,0,0,gear);wheel(side*3.1,-2.05,5.2,.52);}
-     add(new THREE.CylinderGeometry(.1,.1,1.5,10),metal,0,-.95,-8.4,0,0,0,gear);wheel(0,-1.75,-8.4,.38);
-     g.userData.gearGroup=gear;return g;
-    }
-    this.plane=makeOriginal737();
-    this.scene.add(this.plane);
+    this.scene.add(new THREE.AmbientLight(0xffffff,1.15));
+    const sun=new THREE.DirectionalLight(0xffffff,1.35);sun.position.set(-30,60,40);this.scene.add(sun);
+    this.plane=new THREE.Group();
     this.plane.matrixAutoUpdate=false;
+    this.scene.add(this.plane);
+    const modelLoader=new THREE.GLTFLoader();
+    modelLoader.load(new URL('PLANE.glb',document.baseURI).href,gltf=>{
+     const model=gltf.scene;
+     const bounds=new THREE.Box3().setFromObject(model);
+     const size=bounds.getSize(new THREE.Vector3());
+     const center=bounds.getCenter(new THREE.Vector3());
+     model.position.sub(center);
+     const horizontalSpan=Math.max(size.x,size.z);
+     if(horizontalSpan>0)model.scale.setScalar(35.8/horizontalSpan);
+     model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;m.needsUpdate=true;});}}});
+     this.plane.add(model);
+     this.modelLoaded=true;
+     map.triggerRepaint();
+     $('worldStatus').textContent='Jouw PLANE.glb-model geladen in de 3D-wereld';
+    },undefined,error=>{
+     console.error('PLANE.glb kon niet worden geladen:',error);
+     $('worldStatus').textContent='Fout bij laden PLANE.glb. Controleer of het model online staat.';
+    });
    },
    render(gl,matrix){
     const merc=maplibregl.MercatorCoordinate.fromLngLat({lng:aircraftLngLat[0],lat:aircraftLngLat[1]},aircraftAltitudeM);
@@ -122,6 +102,7 @@ new = r"""function initEuropeMap(){
   // The detailed Three.js 737 is the sole aircraft representation; no flat SVG or map-symbol fallback.
   window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
   $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
+  flightMap.addLayer(aircraft3DLayer);
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
   flightMap.resize();
