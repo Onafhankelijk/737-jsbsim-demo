@@ -22,7 +22,7 @@ once(
  "map container CSS")
 once(
  '<div id="cesiumWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D-WERELD</b><div id="worldStatus">Cesium-wereld wordt voorbereid…</div><input id="cesiumToken" type="password" autocomplete="off" placeholder="Cesium-ion token (eenmalig invullen)"><button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button></section>',
- '<div id="mapWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D · MAPLIBRE</b><div id="worldStatus">Kaart wordt geladen…</div><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button id="mapZoomIn" type="button">＋ INZOOMEN</button><button id="mapZoomOut" type="button">－ UITZOOMEN</button><button id="mapResetView" type="button">NEDERLAND</button></div><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button><small style="display:block;color:#a9c5d8;margin-top:5px">Scroll om te zoomen · sleep om de kaart te verschuiven</small></section>',
+ '<div id="mapWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D · MAPLIBRE</b><div id="worldStatus">Kaart wordt geladen…</div><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button id="mapZoomIn" type="button">＋ INZOOMEN</button><button id="mapZoomOut" type="button">－ UITZOOMEN</button><button id="mapResetView" type="button">NEDERLAND</button><button id="focus737" type="button">NAAR VLIEGTUIG</button></div><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button><small style="display:block;color:#a9c5d8;margin-top:5px">Scroll om te zoomen · sleep om de kaart te verschuiven</small></section>',
  "world controls")
 once(
  "const EUROPE_GLOBAL_WORLD=true; let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null;",
@@ -80,7 +80,7 @@ new = r"""function initEuropeMap(){
    },
    render(gl,matrix){
     const merc=maplibregl.MercatorCoordinate.fromLngLat({lng:aircraftLngLat[0],lat:aircraftLngLat[1]},aircraftAltitudeM);
-    const scale=merc.meterInMercatorCoordinateUnits();
+    const scale=merc.meterInMercatorCoordinateUnits()*3;
     const pos=new THREE.Vector3(merc.x,merc.y,merc.z);
     const rot=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,aircraftHeadingDeg*Math.PI/180,'XYZ'));
     const scl=new THREE.Vector3(scale,scale,scale);
@@ -92,6 +92,8 @@ new = r"""function initEuropeMap(){
    }
   };
   flightMap.addLayer(aircraft3DLayer);
+  window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
+  $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
   flightMap.resize();
@@ -106,7 +108,7 @@ new = r"""function initEuropeMap(){
   flightMap.getSource('737-flight-position').setData({type:'Feature',properties:{altitudeM:alt,headingDeg:hdg},geometry:{type:'Point',coordinates:c}});
   const moved=!lastFlightMapPoint||distanceMeters(lastFlightMapPoint,c)>100;
   if(moved){flightMapPath.push(c);if(flightMapPath.length>4000)flightMapPath.shift();lastFlightMapPoint=c;flightMap.getSource('737-flight-path').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:flightMapPath}});}
-  if(followEurope&&running){const zoom=alt>9000?7.5:alt>4500?8.5:alt>1500?9.5:11;flightMap.easeTo({center:c,bearing:hdg,pitch:58,zoom,duration:280,essential:true});}
+  if(followEurope&&running){const zoom=16.5;flightMap.easeTo({center:c,bearing:hdg,pitch:65,zoom,duration:280,essential:true});}
  };
 }
 function distanceMeters(a,b){const r=x=>x*Math.PI/180,R=6371000,dy=r(b[1]-a[1]),dx=r(b[0]-a[0]),h=Math.sin(dy/2)**2+Math.cos(r(a[1]))*Math.cos(r(b[1]))*Math.sin(dx/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
