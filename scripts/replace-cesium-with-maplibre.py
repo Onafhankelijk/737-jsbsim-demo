@@ -97,8 +97,8 @@ new = r"""function initEuropeMap(){
   // shared WebGL canvas/custom Three.js layer is hidden or fails to render.
   const aircraftOverlay=document.createElement('div');
   aircraftOverlay.id='737-visible-aircraft-overlay';
-  aircraftOverlay.textContent='✈';
-  Object.assign(aircraftOverlay.style,{position:'fixed',left:'0',top:'0',zIndex:'10010',fontSize:'46px',lineHeight:'1',fontWeight:'900',color:'#ffd34e',textShadow:'0 2px 3px #00111f,0 0 7px #00111f',pointerEvents:'none',transform:'translate(-50%,-50%)',display:'none'});
+  aircraftOverlay.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="72" height="72" aria-label="Boeing 737"><path d="M50 3 C54 10 56 24 57 36 L96 49 L96 57 L58 53 L56 81 L70 91 L70 96 L50 91 L30 96 L30 91 L44 81 L42 53 L4 57 L4 49 L43 36 C44 24 46 10 50 3Z" fill="#f3f7fb" stroke="#102b43" stroke-width="3" stroke-linejoin="round"/><path d="M44 70 L56 70 L56 78 L44 78Z" fill="#1767a5"/></svg>';
+  Object.assign(aircraftOverlay.style,{position:'fixed',left:'0',top:'0',zIndex:'10010',width:'72px',height:'72px',pointerEvents:'none',transform:'translate(-50%,-50%)',display:'none',filter:'drop-shadow(0 2px 4px #00111f)'});
   document.body.appendChild(aircraftOverlay);
   const positionAircraftOverlay=()=>{
    if(!flightMap||!flightMapReady)return;
