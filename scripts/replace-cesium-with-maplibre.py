@@ -119,12 +119,8 @@ new = r"""function initEuropeMap(){
     this.renderer.render(this.scene,this.camera);
    }
   };
-  // A DOM overlay guarantees that the aircraft remains visible even if the
-  // shared WebGL canvas/custom Three.js layer is hidden or fails to render.
-  const aircraftOverlay=document.createElement('div');
-  aircraftOverlay.id='737-visible-aircraft-overlay';
-  aircraftOverlay.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" vie  // Add the actual detailed Three.js 737 model directly to the map.
-eg,duration:900,essential:true});flightMap.triggerRepaint();};
+  // The detailed Three.js 737 is the sole aircraft representation; no flat SVG or map-symbol fallback.
+  window.__737FocusAircraft=()=>{followEurope=true;$('followEurope').textContent='VOLG VLIEGTUIG: AAN';flightMap.easeTo({center:aircraftLngLat,zoom:16.5,pitch:65,bearing:aircraftHeadingDeg,duration:900,essential:true});flightMap.triggerRepaint();};
   $('focus737').onclick=()=>{if(window.__737FocusAircraft)window.__737FocusAircraft();};
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
