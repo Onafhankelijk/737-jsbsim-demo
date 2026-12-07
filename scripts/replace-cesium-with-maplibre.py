@@ -18,11 +18,11 @@ once(
  "MapLibre imports")
 once(
  '#cesiumWorld{position:fixed;inset:0;z-index:0;background:#071321;visibility:hidden}',
- '#mapWorld{position:fixed;inset:0;z-index:0;background:#071321;visibility:visible}',
+ '#mapWorld{position:fixed;inset:0;z-index:0;background:#071321;visibility:visible;pointer-events:auto}#c{pointer-events:none!important}',
  "map container CSS")
 once(
  '<div id="cesiumWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D-WERELD</b><div id="worldStatus">Cesium-wereld wordt voorbereid…</div><input id="cesiumToken" type="password" autocomplete="off" placeholder="Cesium-ion token (eenmalig invullen)"><button id="activateEurope" type="button">ACTIVEER EUROPA 3D</button><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button></section>',
- '<div id="mapWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D · MAPLIBRE</b><div id="worldStatus">Kaart wordt geladen…</div><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button><small style="display:block;color:#a9c5d8;margin-top:5px">MapTiler-kaart met 3D-reliëf en vliegroute</small></section>',
+ '<div id="mapWorld"></div><canvas id="c"></canvas><div id="cp"></div><section id="worldControls"><b>🌍 EUROPA 3D · MAPLIBRE</b><div id="worldStatus">Kaart wordt geladen…</div><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button id="mapZoomIn" type="button">＋ INZOOMEN</button><button id="mapZoomOut" type="button">－ UITZOOMEN</button><button id="mapResetView" type="button">NEDERLAND</button></div><button id="followEurope" type="button">VOLG VLIEGTUIG: AAN</button><button id="hideWorldControls" type="button">VERBERG</button><small style="display:block;color:#a9c5d8;margin-top:5px">Scroll om te zoomen · sleep om de kaart te verschuiven</small></section>',
  "world controls")
 once(
  "const EUROPE_GLOBAL_WORLD=true; let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null;",
@@ -39,17 +39,20 @@ if start < 0 or end < 0 or tail_end < 0:
 end = tail_end + len(tail)
 new = r"""function initEuropeMap(){
  if(!window.maplibregl){$('worldStatus').textContent='MapLibre kon niet laden. Controleer je internetverbinding.';return;}
- flightMap=new maplibregl.Map({container:'mapWorld',style:'https://api.maptiler.com/maps/streets-v2/style.json?key=__MAPTILER_KEY__',center:[12,51],zoom:5,pitch:58,bearing:0,maxPitch:85,attributionControl:{compact:false},canvasContextAttributes:{antialias:true}});
- flightMap.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+ flightMap=new maplibregl.Map({container:'mapWorld',style:'https://api.maptiler.com/maps/streets-v2/style.json?key=__MAPTILER_KEY__',center:[5.3,52.1],zoom:7,pitch:48,bearing:0,maxPitch:85,scrollZoom:true,dragPan:true,doubleClickZoom:true,keyboard:true,attributionControl:{compact:false},canvasContextAttributes:{antialias:true}});
+ flightMap.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:true,visualizePitch:true}),'bottom-right');
+  $('mapZoomIn').onclick=()=>flightMap.zoomIn({duration:250});
+  $('mapZoomOut').onclick=()=>flightMap.zoomOut({duration:250});
+  $('mapResetView').onclick=()=>{followEurope=false;$('followEurope').textContent='VOLG VLIEGTUIG: UIT';flightMap.easeTo({center:[5.3,52.1],zoom:8,pitch:48,bearing:0,duration:500});};
  flightMap.on('load',()=>{
   flightMapReady=true;
   flightMap.addSource('maptiler-dem',{type:'raster-dem',url:'https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=__MAPTILER_KEY__',tileSize:256,encoding:'mapbox'});
   flightMap.setTerrain({source:'maptiler-dem',exaggeration:1.35});
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
-  flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[12,51]}}});
+  flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[5.3,52.1]}}});
   // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
-  let aircraftLngLat=[12,51],aircraftAltitudeM=10000,aircraftHeadingDeg=0,aircraft3DLayer=null;
+  let aircraftLngLat=[5.3,52.1],aircraftAltitudeM=10000,aircraftHeadingDeg=0,aircraft3DLayer=null;
   aircraft3DLayer={
    id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
    onAdd(map,gl){
@@ -77,7 +80,7 @@ new = r"""function initEuropeMap(){
    },
    render(gl,matrix){
     const merc=maplibregl.MercatorCoordinate.fromLngLat({lng:aircraftLngLat[0],lat:aircraftLngLat[1]},aircraftAltitudeM);
-    const scale=merc.meterInMercatorCoordinateUnits()*40;
+    const scale=merc.meterInMercatorCoordinateUnits();
     const pos=new THREE.Vector3(merc.x,merc.y,merc.z);
     const rot=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,aircraftHeadingDeg*Math.PI/180,'XYZ'));
     const scl=new THREE.Vector3(scale,scale,scale);
