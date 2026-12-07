@@ -26,7 +26,7 @@ once(
  "world controls")
 once(
  "const EUROPE_GLOBAL_WORLD=true; let cesiumViewer=null,cesiumPlane=null,cesiumChannel=null,followEurope=true,cesiumPath=[],cesiumPathEntity=null;",
- "const EUROPE_GLOBAL_WORLD=true; let flightMap=null,flightMapChannel=null,followEurope=true,flightMapPath=[],lastFlightMapPoint=null,flightMapReady=false;\n// The legacy flight loop publishes its live position to the map through this channel.\nlet europaFlightChannel=null,europaBroadcastAt=0;try{europaFlightChannel=new BroadcastChannel('737-europa-flight');}catch(e){console.warn('Flight position channel unavailable',e);}",
+ "const EUROPE_GLOBAL_WORLD=true; let flightMap=null,flightMapChannel=null,followEurope=true,flightMapPath=[],lastFlightMapPoint=null,flightMapReady=false;",
  "world state")
 
 start = s.find("async function activateEuropeWorld(")
