@@ -124,8 +124,7 @@ s = s.replace("if(!cesiumViewer)$('worldControls').hidden=false;", "if(!flightMa
 s = s.replace("$('cesiumWorld').style.visibility=active?'hidden':'visible';", "$('mapWorld').style.visibility=active?'hidden':'visible';")
 if re.search(r"Cesium|cesium|cesiumWorld|cesiumToken|activateEurope", s, re.I):
     raise SystemExit("Migration incomplete: residual Cesium reference found")
-legacy_broadcast_anchor = " }else{onG=false;if(low>g+3)air=true}\\n}\\n\\n/* instrumenten */"
-legacy_broadcast_replacement = """ }else{onG=false;if(low>g+3)air=true}
+legacy_broadcast = """
  if(europaFlightChannel&&performance.now()-europaBroadcastAt>180){
   europaBroadcastAt=performance.now();
   const lat=selectedAirport.lat-(pos.z-1600)/111320;
@@ -134,12 +133,17 @@ legacy_broadcast_replacement = """ }else{onG=false;if(low>g+3)air=true}
   const headingDeg=(Math.atan2(fw.x,-fw.z)*180/Math.PI+360)%360;
   europaFlightChannel.postMessage({type:'position',lat,lon,altitudeM:Math.max(0,pos.y),headingDeg});
  }
-}
-
- /* instrumenten */"""
-if s.count(legacy_broadcast_anchor) != 1:
-    raise SystemExit("Legacy flight loop anchor missing or ambiguous")
-s=s.replace(legacy_broadcast_anchor,legacy_broadcast_replacement,1)
+"""
+step_start=s.find("function step(dt){")
+step_end=s.find("/* instrumenten */",step_start)
+if step_start < 0 or step_end < 0:
+    raise SystemExit("Legacy flight function not found")
+step_source=s[step_start:step_end]
+closing=step_source.rfind("}")
+if closing < 0:
+    raise SystemExit("Legacy flight function end not found")
+step_source=step_source[:closing]+legacy_broadcast+step_source[closing:]
+s=s[:step_start]+step_source+s[step_end:]
 
 p.write_text(s, encoding="utf-8")
 print("MapLibre migration applied:", p)
