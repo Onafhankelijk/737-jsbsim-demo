@@ -156,3 +156,5 @@ s=s[:step_start]+step_source+s[step_end:]
 
 p.write_text(s, encoding="utf-8")
 print("MapLibre migration applied:", p)
+
+# Publish the uploaded PLANE.glb asset with the custom MapLibre aircraft layer.
