@@ -48,7 +48,47 @@ new = r"""function initEuropeMap(){
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
   flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[12,51]}}});
-  flightMap.addLayer({id:'737-flight-position-aircraft',type:'symbol',source:'737-flight-position',layout:{'text-field':'✈','text-size':30,'text-rotate':['get','headingDeg'],'text-rotation-alignment':'map','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#ffffff','text-halo-color':'#152535','text-halo-width':2}});
+  // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
+  let aircraftLngLat=[12,51],aircraftAltitudeM=10000,aircraftHeadingDeg=0,aircraft3DLayer=null;
+  aircraft3DLayer={
+   id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
+   onAdd(map,gl){
+    this.scene=new THREE.Scene();
+    this.camera=new THREE.Camera();
+    this.renderer=new THREE.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});
+    this.renderer.autoClear=false;
+    this.plane=new THREE.Group();
+    const white=new THREE.MeshBasicMaterial({color:0xf2f6fa});
+    const blue=new THREE.MeshBasicMaterial({color:0x1767a5});
+    const dark=new THREE.MeshBasicMaterial({color:0x263746});
+    const part=(geo,mat,x,y,z,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.z=rz;this.plane.add(m);return m;};
+    // Nose points along local +Z; dimensions are enlarged for visibility at map zoom levels.
+    part(new THREE.BoxGeometry(3.2,3.2,42),white,0,0,0);
+    part(new THREE.BoxGeometry(38,1.3,9),white,0,0,-1);
+    part(new THREE.BoxGeometry(14,1,5),white,0,0,-16);
+    part(new THREE.BoxGeometry(1.2,7,6),blue,0,3,-16);
+    part(new THREE.BoxGeometry(7,2,8),blue,0,0,17);
+    for(const side of [-1,1]){
+     const engine=part(new THREE.CylinderGeometry(1.5,1.5,8,12),dark,side*8,-2,1,Math.PI/2);
+     engine.rotation.z=Math.PI/2;
+    }
+    this.scene.add(this.plane);
+    this.plane.matrixAutoUpdate=false;
+   },
+   render(gl,matrix){
+    const merc=maplibregl.MercatorCoordinate.fromLngLat({lng:aircraftLngLat[0],lat:aircraftLngLat[1]},aircraftAltitudeM);
+    const scale=merc.meterInMercatorCoordinateUnits()*40;
+    const pos=new THREE.Vector3(merc.x,merc.y,merc.z);
+    const rot=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,aircraftHeadingDeg*Math.PI/180,'XYZ'));
+    const scl=new THREE.Vector3(scale,scale,scale);
+    this.plane.matrix.compose(pos,rot,scl);
+    this.camera.projectionMatrix.fromArray(matrix);
+    this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
+    this.renderer.resetState();
+    this.renderer.render(this.scene,this.camera);
+   }
+  };
+  flightMap.addLayer(aircraft3DLayer);
   flightMap.addLayer({id:'737-flight-position-label',type:'symbol',source:'737-flight-position',layout:{'text-field':'737-800','text-size':12,'text-offset':[0,1.8],'text-anchor':'top'},paint:{'text-color':'#fff','text-halo-color':'#101820','text-halo-width':2}});
   $('worldStatus').textContent='MapTiler actief · 3D-terrein · vliegspoor klaar';
   flightMap.resize();
@@ -59,6 +99,7 @@ new = r"""function initEuropeMap(){
   const d=ev.data;
   if(!flightMapReady||!d||d.type!=='position'||!Number.isFinite(d.lat)||!Number.isFinite(d.lon))return;
   const c=[d.lon,d.lat],alt=Math.max(0,Number(d.altitudeM)||0),hdg=Number(d.headingDeg)||0;
+  aircraftLngLat=c;aircraftAltitudeM=alt;aircraftHeadingDeg=hdg;if(aircraft3DLayer)flightMap.triggerRepaint();
   flightMap.getSource('737-flight-position').setData({type:'Feature',properties:{altitudeM:alt,headingDeg:hdg},geometry:{type:'Point',coordinates:c}});
   const moved=!lastFlightMapPoint||distanceMeters(lastFlightMapPoint,c)>100;
   if(moved){flightMapPath.push(c);if(flightMapPath.length>4000)flightMapPath.shift();lastFlightMapPoint=c;flightMap.getSource('737-flight-path').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:flightMapPath}});}
