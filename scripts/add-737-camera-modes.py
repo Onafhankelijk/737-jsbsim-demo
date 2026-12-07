@@ -36,6 +36,18 @@ panel = r"""
  <button type="button" data-input="map">KAART BEDIENEN</button>
  <small id="737CameraHint">Sleep om rond te kijken · scroll om in/uit te zoomen</small>
 </div>
+<style>
+#737TouchControls{position:fixed;left:12px;bottom:14px;z-index:10030;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #55c9f2;border-radius:12px;background:rgba(5,20,34,.88);color:#eaf8ff;font:600 11px system-ui;max-width:min(360px,calc(100vw - 24px));touch-action:none;user-select:none}
+#737TouchControls .row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#737TouchControls button{min-width:48px;min-height:42px;border:1px solid #398fb3;border-radius:8px;background:#102e45;color:#eaf8ff;padding:7px 9px;font-weight:700;touch-action:none;user-select:none}
+#737TouchControls button.pressed{background:#54cef3;color:#061a27}
+#737TouchControls .wide{min-width:78px}
+@media(min-width:900px){#737TouchControls{opacity:.82}#737TouchControls:hover{opacity:1}}
+</style>
+<div id="737TouchControls" aria-label="Vliegbediening">
+ <div class="row"><button type="button" data-hold="KeyA">RUDDER ◀</button><button type="button" data-hold="ArrowLeft">◀ ROL</button><button type="button" data-hold="ArrowDown" class="wide">NEUS OMHOOG</button><button type="button" data-hold="ArrowUp" class="wide">NEUS OMLAAG</button><button type="button" data-hold="ArrowRight">ROL ▶</button><button type="button" data-hold="KeyD">▶ RUDDER</button></div>
+ <div class="row"><button type="button" data-hold="KeyS" class="wide">GAS −</button><button type="button" data-hold="KeyW" class="wide">GAS + (HOUD VAST)</button><button type="button" data-tap="KeyG" class="wide">LANDINGSGESTEL</button><button type="button" data-tap="KeyF">FLAPS +</button><button type="button" data-tap="KeyV">FLAPS −</button></div>
+</div>
 """
 if "</body>" in s:
     s = s.replace("</body>", panel + "\n</body>", 1)
@@ -55,6 +67,23 @@ if(!window.__737CameraApply){
   if(hint)hint.textContent=m==='free'?'Sleep om rond te kijken · scroll om in/uit te zoomen':m==='cockpit'?'Cockpitperspectief':'Externe volgcamera achter de 737';
  };
  document.querySelectorAll('[id="737CameraPanel"] button[data-cam]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.cam)));
+ const touchPanel=document.getElementById('737TouchControls');
+ if(touchPanel){
+  touchPanel.querySelectorAll('button[data-hold]').forEach(btn=>{
+   const code=btn.dataset.hold;
+   const down=e=>{e.preventDefault();keys[code]=true;btn.classList.add('pressed');try{btn.setPointerCapture(e.pointerId)}catch(_){}};
+   const up=e=>{if(e)e.preventDefault();keys[code]=false;btn.classList.remove('pressed')};
+   btn.addEventListener('pointerdown',down);
+   ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(name=>btn.addEventListener(name,up));
+  });
+  touchPanel.querySelectorAll('button[data-tap]').forEach(btn=>btn.addEventListener('click',()=>{
+   const code=btn.dataset.tap;
+   if(code==='KeyG')gearT=gearT?0:1;
+   if(code==='KeyF')fi=Math.min(5,fi+1);
+   if(code==='KeyV')fi=Math.max(0,fi-1);
+   flash(code==='KeyG'?'Landingsgestel omgeschakeld':'Flaps aangepast');
+  }));
+ }
  const mapInput=document.querySelector('[id="737CameraPanel"] button[data-input="map"]');
  if(mapInput)mapInput.addEventListener('click',()=>{
   inputMode=inputMode==='flight'?'map':'flight';
