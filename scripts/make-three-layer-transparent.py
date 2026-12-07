@@ -34,7 +34,7 @@ prefix = scene + ".background=null;" + renderer + ".setClearColor(0x000000,0);"
 s = s[:rm.start()] + prefix + s[rm.start():]
 
 # Keep the canvas itself transparent too.
-s = re.sub(r"(#c\s*\{[^}]*?)\}", lambda m: (m.group(1) + (";" if not m.group(1).rstrip().endswith(";") else "") + "background:transparent!important;pointer-events:none!important}"), s, count=1, flags=re.S)
+s = re.sub(r"(#c\s*\{[^}]*?)\}", lambda m: (m.group(1) + (";" if not m.group(1).rstrip().endswith(";") else "") + "background:transparent!important}"), s, count=1, flags=re.S)
 
 p.write_text(s, encoding="utf-8")
 print("Three.js canvas transparency enabled:", p)
