@@ -50,9 +50,10 @@ new = r"""function initEuropeMap(){
   flightMap.setTerrain({source:'maptiler-dem',exaggeration:1.35});
   flightMap.addSource('737-flight-path',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}});
   flightMap.addLayer({id:'737-flight-path-line',type:'line',source:'737-flight-path',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff9b35','line-width':3,'line-opacity':.95}});
-  flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[5.3,52.1]}}});
+  flightMap.addSource('737-flight-position',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:aircraftLngLat}}});
+  // Shared aircraft state: map rendering and the live flight channel use the same scope.
+  let aircraftLngLat=[selectedAirport.lon,selectedAirport.lat],aircraftAltitudeM=20,aircraftHeadingDeg=0,aircraft3DLayer=null;
   // Render an actual Three.js aircraft in MapLibre's 3D world (not a flat map symbol).
-  let aircraftLngLat=[5.3,52.1],aircraftAltitudeM=10000,aircraftHeadingDeg=0,aircraft3DLayer=null;
   aircraft3DLayer={
    id:'737-three-dimensional-aircraft',type:'custom',renderingMode:'3d',
    onAdd(map,gl){
@@ -80,7 +81,7 @@ new = r"""function initEuropeMap(){
    },
    render(gl,matrix){
     const merc=maplibregl.MercatorCoordinate.fromLngLat({lng:aircraftLngLat[0],lat:aircraftLngLat[1]},aircraftAltitudeM);
-    const scale=merc.meterInMercatorCoordinateUnits()*3;
+    const scale=merc.meterInMercatorCoordinateUnits()*1.5;
     const pos=new THREE.Vector3(merc.x,merc.y,merc.z);
     const rot=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,aircraftHeadingDeg*Math.PI/180,'XYZ'));
     const scl=new THREE.Vector3(scale,scale,scale);
@@ -124,5 +125,22 @@ s = s.replace("if(!cesiumViewer)$('worldControls').hidden=false;", "if(!flightMa
 s = s.replace("$('cesiumWorld').style.visibility=active?'hidden':'visible';", "$('mapWorld').style.visibility=active?'hidden':'visible';")
 if re.search(r"Cesium|cesium|cesiumWorld|cesiumToken|activateEurope", s, re.I):
     raise SystemExit("Migration incomplete: residual Cesium reference found")
+legacy_broadcast_anchor = " }else{onG=false;if(low>g+3)air=true}\\n}\\n\\n/* instrumenten */"
+legacy_broadcast_replacement = """ }else{onG=false;if(low>g+3)air=true}
+ if(europaFlightChannel&&performance.now()-europaBroadcastAt>180){
+  europaBroadcastAt=performance.now();
+  const lat=selectedAirport.lat-(pos.z-1600)/111320;
+  const lon=selectedAirport.lon+pos.x/(111320*Math.max(.1,Math.cos(selectedAirport.lat*Math.PI/180)));
+  const fw=new V3(0,0,-1).applyQuaternion(q);
+  const headingDeg=(Math.atan2(fw.x,-fw.z)*180/Math.PI+360)%360;
+  europaFlightChannel.postMessage({type:'position',lat,lon,altitudeM:Math.max(0,pos.y),headingDeg});
+ }
+}
+
+ /* instrumenten */"""
+if s.count(legacy_broadcast_anchor) != 1:
+    raise SystemExit("Legacy flight loop anchor missing or ambiguous")
+s=s.replace(legacy_broadcast_anchor,legacy_broadcast_replacement,1)
+
 p.write_text(s, encoding="utf-8")
 print("MapLibre migration applied:", p)
