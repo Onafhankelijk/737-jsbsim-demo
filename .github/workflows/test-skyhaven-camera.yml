@@ -61,3 +61,11 @@ jobs:
           SERVER_PID=$!
           trap "kill $SERVER_PID" EXIT
           node tests/skyhaven-smoke.cjs
+
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skyhaven-browser-screenshot
+          path: /tmp/skyhaven-browser.png
+          if-no-files-found: ignore
