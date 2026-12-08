@@ -1,0 +1,51 @@
+name: Test Skyhaven chase camera build
+
+on:
+  push:
+    branches:
+      - fix/skyhaven-camera-ground-view
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract simulator
+        run: |
+          mkdir -p site
+          unzip -q 737-europa-startknop-fix.zip -d site
+          mv site/Boeing_737-800_JSBSim_Fase1.html site/index.html
+          cp PLANE.glb site/PLANE.glb
+      - name: Apply existing simulator fixes and camera/world patches
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: |
+          python3 scripts/replace-cesium-with-maplibre.py site/index.html
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path("site/index.html")
+          s=p.read_text(encoding="utf-8")
+          if "__MAPTILER_KEY__" not in s: raise SystemExit("MapTiler placeholder missing")
+          p.write_text(s.replace("__MAPTILER_KEY__",os.environ.get("MAPTILER_KEY","")),encoding="utf-8")
+          PY
+          python3 scripts/fix-maplibre-map-loading.py site/index.html
+          python3 scripts/make-three-layer-transparent.py site/index.html
+          python3 scripts/add-737-camera-modes.py site/index.html
+          python3 scripts/add-custom-flight-world.py site/index.html
+      - name: Validate generated JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("site/index.html").read_text(encoding="utf-8")
+          scripts=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S|re.I)
+          if not scripts: raise SystemExit("No inline simulator script")
+          Path("/tmp/simulator.js").write_text(scripts[-1],encoding="utf-8")
+          assert "targetY=Math.max(0,pos.y*0.72)" in s
+          assert "FLIGHT WORLD" in s
+          PY
+          node --check /tmp/simulator.js
