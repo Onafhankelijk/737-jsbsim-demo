@@ -172,11 +172,7 @@ if(!window.__737CustomWorldReady){
 }
 """.replace("SCENE_NAME", scene)
 
-// Keep the real GLB model attached to the live JSBSim aircraft transform on every frame.
-world = world.replace(
-    "/* __737_CUSTOM_WORLD__ — fictional island world, generated locally in Three.js */",
-    "/* __737_CUSTOM_WORLD__ — fictional island world, generated locally in Three.js */"
-)
+# Keep the real GLB model attached to the live JSBSim aircraft transform on every frame.
 world += r"""
 if(window.__737AircraftModel && typeof pos!=='undefined' && pos && typeof q!=='undefined' && q){
  window.__737AircraftModel.position.set(pos.x,pos.y,pos.z);
