@@ -24,6 +24,11 @@ matches = list(re.finditer(
     r"(?P<renderer>[A-Za-z_$][\w$]*)\.render\(\s*(?P<scene>[A-Za-z_$][\w$]*)\s*,\s*(?P<camera>[A-Za-z_$][\w$]*)\s*\)",
     s
 ))
+print(f"Render-call diagnostics: {len(matches)} candidate(s)")
+for i, candidate in enumerate(matches):
+    a, b = max(0, candidate.start()-260), min(len(s), candidate.end()+260)
+    print(f"RENDER_CANDIDATE_{i}: {re.sub(r'\\s+', ' ', s[a:b])}")
+
 if not matches:
     raise SystemExit("Existing Three.js render(scene, camera) call not found; custom world not injected.")
 m = matches[0]
