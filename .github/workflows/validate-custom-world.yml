@@ -68,6 +68,9 @@ jobs:
           Path("/tmp/737-inline.js").write_text(scripts[-1],encoding="utf-8")
           assert "Skyhaven Island" in s
           assert "initEuropeMap();" not in s
+          assert "window.__737AircraftModel=aircraftGroup" in s
+          assert "new THREE.GLTFLoader().load" in s
+          assert "window.__737AircraftModel.quaternion.set(q.x,q.y,q.z,q.w)" in s
           PY
           node --check /tmp/737-inline.js
           test -s site/PLANE.glb
