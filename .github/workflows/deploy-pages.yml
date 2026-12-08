@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "737-europa-startknop-fix.zip"
+      - "PLANE.glb"
       - ".github/workflows/deploy-pages.yml"
       - "scripts/**"
       - "README.md"
@@ -46,6 +47,12 @@ jobs:
           mv site/Boeing_737-800_JSBSim_Fase1.html site/index.html
           test -f site/jsbsim-browser-loader.mjs
           test -f site/jsbsim/wasm/jsbsim_wasm.wasm
+          if [ -f PLANE.glb ]; then
+            cp PLANE.glb site/PLANE.glb
+            echo "Original 3D aircraft model copied into Pages site."
+          else
+            echo "PLANE.glb not uploaded yet; simulator will deploy without the model."
+          fi
 
       - name: Diagnose the remaining fixed orange marker
         run: |
@@ -127,7 +134,7 @@ jobs:
           import re
           from pathlib import Path
           s = Path("site/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', s, re.S | re.I)
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', s, re.S | re.I)
           if not scripts:
               raise SystemExit("No inline simulator script found.")
           Path("/tmp/737-inline.js").write_text(scripts[-1], encoding="utf-8")
