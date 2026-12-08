@@ -1,0 +1,73 @@
+name: Validate custom flight world
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "737-europa-startknop-fix.zip"
+      - "PLANE.glb"
+      - "scripts/**"
+      - ".github/workflows/deploy-pages.yml"
+      - ".github/workflows/validate-custom-world.yml"
+permissions:
+  contents: read
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+      - name: Extract simulator source
+        run: |
+          mkdir -p site
+          unzip -q 737-europa-startknop-fix.zip -d site
+          test -f site/Boeing_737-800_JSBSim_Fase1.html
+          mv site/Boeing_737-800_JSBSim_Fase1.html site/index.html
+          test -f site/jsbsim-browser-loader.mjs
+          test -f site/jsbsim/wasm/jsbsim_wasm.wasm
+          cp PLANE.glb site/PLANE.glb
+      - name: Apply existing simulator build patches
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("site/index.html")
+          s=p.read_text(encoding="utf-8")
+          old="""jsbsimReady=false;running=false;$('ov').style.display='flex';
+            flash('JSBSim laden mislukt: '+(err&&err.message?err.message:String(err)));"""
+          new="""jsbsimReady=false;running=true;paused=false;
+            aircraftSystems.engine1=true;aircraftSystems.engine2=true;
+            $('ov').style.display='none';renderSystems();
+            flash('JSBSim startte niet; tijdelijke vliegmodus actief. '+(err&&err.message?err.message:String(err)));"""
+          if old not in s: raise SystemExit("JSBSim failure handler not found")
+          s=s.replace(old,new,1)
+          old_mode="let throttleMode='easy';try{throttleMode=localStorage.getItem('737ThrottleMode')==='realistic'?'realistic':'easy'}catch(e){}"
+          new_mode="let throttleMode='easy';try{localStorage.setItem('737ThrottleMode','easy')}catch(e){}"
+          if old_mode not in s: raise SystemExit("Throttle-mode initialization not found")
+          p.write_text(s.replace(old_mode,new_mode,1),encoding="utf-8")
+          PY
+          python3 scripts/replace-cesium-with-maplibre.py site/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("site/index.html")
+          s=p.read_text(encoding="utf-8")
+          if "__MAPTILER_KEY__" not in s: raise SystemExit("Map key placeholder not found")
+          p.write_text(s.replace("__MAPTILER_KEY__",""),encoding="utf-8")
+          PY
+          python3 scripts/fix-maplibre-map-loading.py site/index.html
+          python3 scripts/make-three-layer-transparent.py site/index.html
+          python3 scripts/add-737-camera-modes.py site/index.html
+      - name: Inject and validate fictional 3D world
+        run: |
+          python3 -m py_compile scripts/add-custom-flight-world.py
+          python3 scripts/add-custom-flight-world.py site/index.html
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("site/index.html").read_text(encoding="utf-8")
+          scripts=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S|re.I)
+          if not scripts: raise SystemExit("No inline JavaScript found")
+          Path("/tmp/737-inline.js").write_text(scripts[-1],encoding="utf-8")
+          assert "Skyhaven Island" in s
+          assert "initEuropeMap();" not in s
+          PY
+          node --check /tmp/737-inline.js
+          test -s site/PLANE.glb
