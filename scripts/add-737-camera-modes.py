@@ -100,9 +100,18 @@ if(!window.__737CameraApply){
  }
  window.__737CameraApply=()=>{
   if(!cam||!cam.position||!cam.lookAt||!pos||!q)return;
-  // The simulator camera(dt) already follows the aircraft for cockpit and chase.
-  // Keep those live coordinates instead of snapping the camera to world origin.
-  if(mode==='cockpit'||mode==='chase')return;
+  // Keep the simulator's cockpit camera untouched. In chase mode, retain the
+  // simulator's live camera position but aim it toward the island/runway below.
+  // The previous early return left the chase camera looking almost horizontally
+  // into the sky, so the generated 3D terrain never entered the visible frame.
+  if(mode==='cockpit')return;
+  if(mode==='chase'){
+   const targetY=Math.max(0,pos.y*0.72);
+   cam.up.set(0,1,0);
+   cam.lookAt(pos.x,targetY,pos.z-650);
+   if(cam.updateMatrixWorld)cam.updateMatrixWorld();
+   return;
+  }
   const x=radius*Math.sin(phi)*Math.sin(theta),y=radius*Math.cos(phi),z=radius*Math.sin(phi)*Math.cos(theta);
   cam.position.copy(pos).add(new THREE.Vector3(x,y,z));
   cam.up.set(0,1,0);cam.lookAt(pos.x,pos.y+1.5,pos.z);
