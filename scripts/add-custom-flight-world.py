@@ -50,7 +50,9 @@ if(!window.__737CustomWorldReady){
   const heightAt=(x,z)=>{
    const nx=x/15500,nz=z/15500,r=Math.sqrt(nx*nx+nz*nz);
    const edge=1.0-r+0.07*Math.sin(x/1700)*Math.cos(z/2100)+0.045*Math.sin((x+z)/900);
-   if(edge<0)return -24;
+   if(edge<0)return -35;
+   // Keep the airport apron and runway at local elevation zero, clear and level.
+   if(x>-4400&&x<1000&&z>-1500&&z<1700)return 0;
    const hills=Math.max(0,Math.sin(x/1850+1.1)*Math.cos(z/2300-0.7)+.42*Math.sin((x-z)/1250));
    const ridge=Math.max(0,1-Math.abs((x+z*.55)/6200));
    const peak=Math.max(0,1-Math.sqrt(((x-4800)/4300)**2+((z+5200)/5000)**2));
@@ -90,7 +92,7 @@ if(!window.__737CustomWorldReady){
   box(3500,1.2,58,-1750,.2,0,asphalt);
   for(let i=0;i<28;i++)box(55,.12,3,-3350+i*118,1,-0,marking);
   box(150,.12,4,-3420,1,0,marking);box(150,.12,4,-80,1,0,marking);
-  for(let i=0;i<12;i++){box(2,.15,18,-3300+i*270,1.05,0,marking);box(2,.15,18,-3300+i*270,1.05,0,marking);}
+  for(let i=0;i<12;i++)box(2,.15,18,-3300+i*270,1.05,0,marking);
   // Parallel taxiways, holding points and apron markings.
   box(3500,1,24,-1750,.15,115,taxi);box(2800,1,22,-1750,.15,260,taxi);
   for(let i=0;i<20;i++)box(120,.12,2,-3300+i*145,1,115,marking);
