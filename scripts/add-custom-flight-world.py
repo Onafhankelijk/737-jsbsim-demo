@@ -41,7 +41,13 @@ if(!window.__737CustomWorldReady){
  try{
   const worldScene=SCENE_NAME;
   worldScene.background=new THREE.Color(0x91c5e5);
-  worldScene.fog=new THREE.Fog(0x91c5e5,9000,36000);
+  worldScene.fog=new THREE.Fog(0x91c5e5,18000,65000);
+  // Extend the legacy camera clipping range so the island cannot disappear beyond its far plane.
+  const activeCamera=C;
+  if(activeCamera && activeCamera.isCamera){activeCamera.near=Math.min(activeCamera.near||0.1,0.1);activeCamera.far=Math.max(activeCamera.far||0,100000);activeCamera.updateProjectionMatrix();}
+  // Independent world lighting: do not rely on lights from the old map layer.
+  const skyFill=new THREE.HemisphereLight(0xe4f4ff,0x59634a,1.35);worldScene.add(skyFill);
+  const sunLight=new THREE.DirectionalLight(0xffffff,1.45);sunLight.position.set(-12000,18000,9000);worldScene.add(sunLight);
   const worldRoot=new THREE.Group();
   worldRoot.name='FLIGHT WORLD — fictional island';
   // The simulator starts at z=1600. Move the island so the runway center (local z=-1750)
@@ -182,6 +188,8 @@ if(!window.__737CustomWorldReady){
 
 # Keep the real GLB model attached to the live JSBSim aircraft transform on every frame.
 world += r"""
+// Keep the full custom island inside the active camera frustum on every frame.
+if(C && C.isCamera && C.far<100000){C.far=100000;C.updateProjectionMatrix();}
 // The legacy render loop clears S.background on every frame for the old map overlay.
 // Restore Skyhaven's sky after that clear so the custom scene remains visible.
 SCENE_NAME.background=new THREE.Color(0x91c5e5);
