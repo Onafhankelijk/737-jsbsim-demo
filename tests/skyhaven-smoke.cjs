@@ -46,6 +46,7 @@ const { chromium } = require('playwright');
     await page.locator('#737CameraPanel [data-cam="free"]').click();
     await page.locator('#737CameraPanel [data-cam="cockpit"]').click();
 
+    await page.screenshot({ path: '/tmp/skyhaven-browser.png', fullPage: true });
     if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
     console.log('SKYHAVEN_BROWSER_SMOKE_OK', JSON.stringify(world));
   } finally {
