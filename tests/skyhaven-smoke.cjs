@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
 
     const world = await page.evaluate(() => {
       const canvas = document.querySelector('#c');
-      const buttons = [...document.querySelectorAll('#737CameraPanel [data-cam]')];
+      const buttons = [...document.querySelectorAll('[id="737CameraPanel"] [data-cam]')];
       return {
         canvasFound: !!canvas,
         canvasWidth: canvas?.width || 0,
