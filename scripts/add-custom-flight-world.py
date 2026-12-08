@@ -44,6 +44,9 @@ if(!window.__737CustomWorldReady){
   worldScene.fog=new THREE.Fog(0x91c5e5,9000,36000);
   const worldRoot=new THREE.Group();
   worldRoot.name='FLIGHT WORLD — fictional island';
+  // The simulator starts at z=1600. Move the island so the runway center (local z=-1750)
+  // sits directly under the aircraft; this also keeps the camera above the terrain.
+  worldRoot.position.set(0,0,3350);
   worldScene.add(worldRoot);
   // Load the user's real PLANE.glb into the simulator's own Three.js scene,
   // not into the MapLibre layer that this fictional world replaces.
@@ -179,6 +182,10 @@ if(!window.__737CustomWorldReady){
 
 # Keep the real GLB model attached to the live JSBSim aircraft transform on every frame.
 world += r"""
+// The legacy render loop clears S.background on every frame for the old map overlay.
+// Restore Skyhaven's sky after that clear so the custom scene remains visible.
+SCENE_NAME.background=new THREE.Color(0x91c5e5);
+
 if(window.__737AircraftModel && typeof pos!=='undefined' && pos && typeof q!=='undefined' && q){
  window.__737AircraftModel.position.set(pos.x,pos.y,pos.z);
  window.__737AircraftModel.quaternion.set(q.x,q.y,q.z,q.w);
@@ -186,4 +193,4 @@ if(window.__737AircraftModel && typeof pos!=='undefined' && pos && typeof q!=='u
 """
 s = s[:m.start()] + world + "\n" + s[m.start():]
 p.write_text(s, encoding="utf-8")
-print(f"Injected fictional Skyhaven Island into Three.js scene '{scene}': {p}")
+print(f"Injected fictional Skyhaven Island into Three.js scene '{scene}' with runway aligned to spawn z=1600: {p}")
