@@ -74,7 +74,7 @@ if(!window.__737CustomWorldReady){
    const edge=1.0-r+0.07*Math.sin(x/1700)*Math.cos(z/2100)+0.045*Math.sin((x+z)/900);
    if(edge<0)return -35;
    // Keep the airport apron and runway at local elevation zero, clear and level.
-   if(x>-4400&&x<1000&&z>-1500&&z<1700)return 0;
+   if(x>-5200&&x<1000&&z>-4400&&z<1700)return 0;
    const hills=Math.max(0,Math.sin(x/1850+1.1)*Math.cos(z/2300-0.7)+.42*Math.sin((x-z)/1250));
    const ridge=Math.max(0,1-Math.abs((x+z*.55)/6200));
    const peak=Math.max(0,1-Math.sqrt(((x-4800)/4300)**2+((z+5200)/5000)**2));
@@ -111,14 +111,14 @@ if(!window.__737CustomWorldReady){
   treeA.count=ca;treeB.count=cb;worldRoot.add(treeA,treeB);
   // Airport apron and a long 3,200 m runway centred at the initial local aircraft origin.
   box(5200,2,1700,-2600,-2,0,concrete);
-  box(3500,1.2,58,-1750,.2,0,asphalt);
-  for(let i=0;i<28;i++)box(55,.12,3,-3350+i*118,1,-0,marking);
-  box(150,.12,4,-3420,1,0,marking);box(150,.12,4,-80,1,0,marking);
-  for(let i=0;i<12;i++)box(2,.15,18,-3300+i*270,1.05,0,marking);
+  box(58,1.2,3500,0,.2,-1750,asphalt);
+  for(let i=0;i<28;i++)box(3,.12,55,0,1,-3350+i*118,marking);
+  box(40,.12,4,0,1,-3420,marking);box(40,.12,4,0,1,-80,marking);
+  for(let i=0;i<12;i++)box(18,.15,2,0,1.05,-3300+i*270,marking);
   // Parallel taxiways, holding points and apron markings.
-  box(3500,1,24,-1750,.15,115,taxi);box(2800,1,22,-1750,.15,260,taxi);
-  for(let i=0;i<20;i++)box(120,.12,2,-3300+i*145,1,115,marking);
-  for(let i=0;i<12;i++)box(70,.12,2,-3100+i*210,1,260,marking);
+  box(24,1,3500,-130,.15,-1750,taxi);box(22,1,3500,-260,.15,-1750,taxi);box(2800,1,22,-1400,.15,350,taxi);
+  for(let i=0;i<20;i++)box(2,.12,120,-130,1,-3300+i*145,marking);
+  for(let i=0;i<12;i++)box(2,.12,70,-260,1,-3100+i*210,marking);
   // Terminal building with glass facade, concourses, jet bridges and gate stands.
   box(980,24,150,-1500,0,470,terminalMat);
   box(1000,3,160,-1500,24,470,roof);
@@ -158,7 +158,7 @@ if(!window.__737CustomWorldReady){
   }
   // Distant runway edge lights and airport beacons.
   const lightMat=new THREE.MeshBasicMaterial({color:0xffe6a1});
-  for(let i=0;i<68;i++)for(const side of [-1,1]){const l=new THREE.Mesh(new THREE.SphereGeometry(3,6,6),lightMat);l.position.set(-3350+i*100,2,side*42);worldRoot.add(l);}
+  for(let i=0;i<68;i++)for(const side of [-1,1]){const l=new THREE.Mesh(new THREE.SphereGeometry(3,6,6),lightMat);l.position.set(side*42,2,-3350+i*100);worldRoot.add(l);}
   const beacon=new THREE.PointLight(0xffe3a0,1.4,900);beacon.position.set(-2200,110,500);worldRoot.add(beacon);
   // Add a small, readable world title to the existing simulator HUD if available.
   const label=document.createElement('div');label.id='customFlightWorldLabel';label.textContent='SKYHAVEN ISLAND  ·  CUSTOM 3D WORLD';
