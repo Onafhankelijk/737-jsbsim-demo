@@ -1,37 +1,39 @@
-# Boeing 737-800 Europa 3D-simulator
+# Boeing 737-800 — Skyhaven Island custom 3D simulator
 
 ## Start de simulator
 
-Open de simulator via GitHub Pages:
-
 https://onafhankelijk.github.io/737-jsbsim-demo/
 
-Dit is de geïntegreerde Europa-versie uit `737-europa-startknop-fix.zip`. De bestaande Boeing/cockpitlaag in Three.js, de JSBSim-vluchtfysica en de positie-uitwisseling blijven behouden. **Cesium is vervangen door MapLibre GL JS** als zelfstandige kaartengine.
+## Eigen vliegwereld
 
-## Kaart en 3D-wereld
+De simulator gebruikt **Skyhaven Island**, een fictieve, lokaal gegenereerde 3D-wereld die speciaal voor het vliegspel wordt opgebouwd met Three.js.
 
-- MapLibre GL JS tekent de kaart; er is geen Cesium-account of toegangstoken meer nodig.
-- De standaardstijl is Maptoolkit Street 3D: wereldwijd reliëf/3D-terrein en OpenStreetMap-gebouwen.
-- De simulator ontvangt de geografische positie, hoogte en heading via de bestaande `737-europa-flight` BroadcastChannel.
-- De vliegtuigpositie en het vliegspoor worden op de kaart getoond. Met **VOLG VLIEGTUIG** schakel je het automatisch volgen aan of uit.
-- Maptoolkit Community-tegels vereisen internet en tonen hun eigen verplichte attributie. De communitydienst heeft geen SLA; dit is geschikt voor een experimentele simulator, niet voor kritische navigatie.
-- Dit is geen fotorealistische luchtfotogrammetrie. Gebouwen zijn OSM-gebaseerde 3D-modellen en het terrein is hoogte-/reliëfdata.
+- Geen wereldbol, geen Europa-kaart en geen echte geografische kaart.
+- Geen MapTiler-, Cesium- of kaarttegel-API nodig voor de omgeving.
+- Een groot eiland met kust, zee, heuvels, bergtoppen, bossen en een rivier.
+- Een internationale luchthaven met lange startbaan, taxibanen, apron, terminal, verkeerstoren en hangars.
+- Een fictieve stad met woonblokken en hoge gebouwen.
+- De omgeving wordt in dezelfde bestaande Three.js-scène geplaatst als het vliegtuig.
 
-## Besturing
+De wereld is procedureel en lokaal gegenereerd. Het is dus een gamewereld, geen fotogrammetrische kopie van een echte plek.
 
-- C: cockpit / buitenaanzicht
-- I: cockpitpaneel tonen/verbergen
-- E: systeemvenster
-- P: pauze
-- W/S: gas; pijltjestoetsen: besturing
-- G: landingsgestel; F/V: flaps
+## Vliegtuig en besturing
+
+De wijziging is bedoeld om de bestaande simulator intact te laten:
+- De bestaande JSBSim-vluchtfysica blijft behouden.
+- Het bestaande PLANE.glb blijft het vliegtuigmodel; er wordt geen emoji of wit placeholder-vliegtuig toegevoegd.
+- De bestaande cockpit-, achtervolgings- en vrije cameramodi blijven behouden.
+- De bestaande vliegbediening en het vluchtspoor blijven eigendom van de simulator.
 
 ## Bronbestanden en publicatie
 
-- `737-europa-startknop-fix.zip`: de volledige simulatorbron.
-- `scripts/replace-cesium-with-maplibre.py`: vervangt tijdens de Pages-build de oude Cesium-wereldlaag door MapLibre.
-- `.github/workflows/deploy-pages.yml`: bouwt en publiceert de simulator naar GitHub Pages.
+- 737-europa-startknop-fix.zip: bestaande simulatorbron.
+- PLANE.glb: het echte aangeleverde 3D-vliegtuigmodel.
+- scripts/add-custom-flight-world.py: voegt de fictieve Skyhaven Island-omgeving toe aan de bestaande Three.js-scène tijdens de Pages-build.
+- .github/workflows/deploy-pages.yml: bouwt en publiceert de simulator naar GitHub Pages.
 
-## Bekende beperking
+De omgeving gebruikt geen externe kaart-API of MapTiler-sleutel.
 
-De bestaande documentatie vermeldt dat terreinbotsing met de wereldwijde terreinhoogtedata nog niet op JSBSim is aangesloten. De kaart toont dus terrein, maar voorkomt niet dat het vliegtuig door bergen of de grond vliegt. De simulator blijft experimenteel en is geen echte navigatie- of trainingssoftware.
+## Bekende beperkingen
+
+Dit is een eerste procedurele gamewereld: gebouwen en terrein zijn geometrisch gegenereerd, niet gebaseerd op echte luchtfoto's. De bestaande JSBSim-terreinbotsing en landingsbaanhoogte moeten apart in een praktijktest worden gecontroleerd. De simulator is experimenteel en geen echte navigatie- of trainingssoftware.
