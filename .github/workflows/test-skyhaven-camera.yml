@@ -49,3 +49,15 @@ jobs:
           assert "FLIGHT WORLD" in s
           PY
           node --check /tmp/simulator.js
+
+      - name: Install headless browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run simulator in Chromium
+        run: |
+          python3 -m http.server 8000 --directory site >/tmp/skyhaven-server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          node tests/skyhaven-smoke.cjs
