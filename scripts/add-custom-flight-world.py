@@ -11,6 +11,11 @@ import re, sys
 p = Path(sys.argv[1] if len(sys.argv) > 1 else "site/index.html")
 s = p.read_text(encoding="utf-8")
 
+# The fictional world replaces the online basemap; leave MapLibre loaded only as an unused dependency.
+if s.count("initEuropeMap();") != 1:
+    raise SystemExit("Expected one MapTiler map startup call; refusing to publish.")
+s = s.replace("initEuropeMap();", "/* online map disabled: custom fictional 3D world is used instead */", 1)
+
 if "__737_CUSTOM_WORLD__" in s:
     raise SystemExit("Custom 3D world marker already exists; refusing to inject twice.")
 
