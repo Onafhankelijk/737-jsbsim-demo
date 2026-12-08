@@ -190,7 +190,7 @@ if(window.__737AircraftModel && typeof pos!=='undefined' && pos && typeof q!=='u
  window.__737AircraftModel.position.set(pos.x,pos.y,pos.z);
  window.__737AircraftModel.quaternion.set(q.x,q.y,q.z,q.w);
 }
-"""
+""".replace("SCENE_NAME", scene)
 s = s[:m.start()] + world + "\n" + s[m.start():]
 p.write_text(s, encoding="utf-8")
 print(f"Injected fictional Skyhaven Island into Three.js scene '{scene}' with runway aligned to spawn z=1600: {p}")
