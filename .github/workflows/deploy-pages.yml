@@ -130,6 +130,8 @@ jobs:
           python3 scripts/fix-maplibre-map-loading.py site/index.html
           python3 scripts/make-three-layer-transparent.py site/index.html
           python3 scripts/add-737-camera-modes.py site/index.html
+          python3 -m py_compile scripts/add-custom-flight-world.py
+          python3 scripts/add-custom-flight-world.py site/index.html
           python3 - <<'PY'
           import re
           from pathlib import Path
