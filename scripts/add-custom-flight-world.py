@@ -40,6 +40,28 @@ if(!window.__737CustomWorldReady){
   const worldRoot=new THREE.Group();
   worldRoot.name='FLIGHT WORLD — fictional island';
   worldScene.add(worldRoot);
+  // Load the user's real PLANE.glb into the simulator's own Three.js scene,
+  // not into the MapLibre layer that this fictional world replaces.
+  const aircraftGroup=new THREE.Group();
+  aircraftGroup.name='User supplied Boeing 737 — PLANE.glb';
+  worldScene.add(aircraftGroup);
+  window.__737AircraftModel=aircraftGroup;
+  try{
+   if(!THREE.GLTFLoader)throw new Error('THREE.GLTFLoader is unavailable');
+   new THREE.GLTFLoader().load(new URL('PLANE.glb',document.baseURI).href,gltf=>{
+    const model=gltf.scene;
+    const bounds=new THREE.Box3().setFromObject(model);
+    const dimensions=bounds.getSize(new THREE.Vector3());
+    const center=bounds.getCenter(new THREE.Vector3());
+    model.position.sub(center);
+    const span=Math.max(dimensions.x,dimensions.z);
+    if(span>0)model.scale.setScalar(35.8/span);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    aircraftGroup.add(model);
+    window.__737AircraftModelLoaded=true;
+    console.info('The original PLANE.glb aircraft model is loaded in the Three.js flight scene.');
+   },undefined,error=>console.error('PLANE.glb loading failed:',error));
+  }catch(modelError){console.error('Could not initialize the PLANE.glb loader:',modelError);}
   const mat=(color,roughness=0.92,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const grass=mat(0x557b4c),forest=mat(0x244d38),forest2=mat(0x356348),rock=mat(0x777d78),snow=mat(0xe4edf0),water=mat(0x176c91,.55,.08);
   const concrete=mat(0x343b43),asphalt=mat(0x202830),marking=mat(0xf2eee0),taxi=mat(0x444b50),glass=mat(0x79aebe,.25,.18),terminalMat=mat(0xc9c9bd),roof=mat(0x59636a),white=mat(0xe7e8e4),cityMats=[mat(0x8c999d),mat(0xb8b3a5),mat(0x697b87),mat(0xc1c5c2),mat(0x9a806d)];
@@ -150,6 +172,17 @@ if(!window.__737CustomWorldReady){
 }
 """.replace("SCENE_NAME", scene)
 
+// Keep the real GLB model attached to the live JSBSim aircraft transform on every frame.
+world = world.replace(
+    "/* __737_CUSTOM_WORLD__ — fictional island world, generated locally in Three.js */",
+    "/* __737_CUSTOM_WORLD__ — fictional island world, generated locally in Three.js */"
+)
+world += r"""
+if(window.__737AircraftModel && typeof pos!=='undefined' && pos && typeof q!=='undefined' && q){
+ window.__737AircraftModel.position.set(pos.x,pos.y,pos.z);
+ window.__737AircraftModel.quaternion.set(q.x,q.y,q.z,q.w);
+}
+"""
 s = s[:m.start()] + world + "\n" + s[m.start():]
 p.write_text(s, encoding="utf-8")
 print(f"Injected fictional Skyhaven Island into Three.js scene '{scene}': {p}")
